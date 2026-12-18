@@ -38,6 +38,7 @@ if(/[?&]app\b/.test(location.search))document.documentElement.classList.add('app
 {
 // ---------- basics ----------
 const W=224,H=288,FH=262,PY=FH-16,SX=20,SY=15;
+const VERSION='1.0.0';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const stage=document.getElementById('stage');
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -482,6 +483,7 @@ function drawTitle(){
   if((frame>>5)%2)txt(coarse?'TAP TO PLAY':'PRESS FIRE TO PLAY',W/2,236,'#f6f4ee',1,'c','#a3202e');
   txt(coarse?'DRAG TO FLY - FINGER DOWN FIRES':'ARROWS MOVE - SPACE FIRES',W/2,252,'#8f97c8',1,'c');
   txt('HI '+String(hi).padStart(9,'0'),W/2,272,'#ffd24a',1,'c');
+  txt('V'+VERSION,W-3,281,'#5a6299',1,'r');
 }
 function drawPause(){
   drawGame();ctx.fillStyle='rgba(10,12,35,.78)';ctx.fillRect(0,0,W,FH);

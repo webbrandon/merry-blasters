@@ -28,3 +28,26 @@ pixel art, font and sound are all drawn or synthesized in code, so it runs offli
 - **Mac:** `mac/app/` is an Electron wrapper. `npm i -D electron@33 @electron/packager@18`, copy
   `web/index.html` into `mac/app/`, then
   `npx electron-packager mac/app "Merry Blasters" --platform=darwin --arch=arm64 --icon=mac/icon.icns`.
+
+## Versions and releases
+
+The version lives in the `VERSION` file and shows at the bottom of the title screen.
+Android, Mac and Windows builds all use it.
+
+To put out a new release:
+
+```
+scripts/set-version.sh 1.0.1
+git commit -am "Version 1.0.1"
+git tag v1.0.1
+git push origin main v1.0.1
+```
+
+Pushing the tag runs the **Release** workflow, which builds and attaches:
+
+- `MerryBlasters-<version>-android.apk` (signed with the family key in `android/app`, so each APK installs over the last one)
+- `MerryBlasters-<version>-mac-arm64.zip` (Apple Silicon) and `-mac-x64.zip` (Intel), ad-hoc signed
+- `MerryBlasters-<version>-windows-x64.zip` (unzip and run `Merry Blasters.exe`)
+
+The Mac and Windows apps aren't signed with a paid developer certificate, so the first launch needs
+right-click > Open on a Mac, or "More info > Run anyway" on Windows.

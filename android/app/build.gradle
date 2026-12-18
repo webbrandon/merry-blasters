@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+// One version for every build, read from the VERSION file at the repo root.
+def mbVersion = rootProject.file('../VERSION').text.trim()
+def mbParts = mbVersion.tokenize('.').collect { it.toInteger() }
+
 android {
     namespace 'ai.gestura.merryblasters'
     compileSdk 35
@@ -10,8 +14,28 @@ android {
         applicationId 'ai.gestura.merryblasters'
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode mbParts[0] * 10000 + mbParts[1] * 100 + mbParts[2]
+        versionName mbVersion
+    }
+
+    // A fixed family signing key, so each new APK installs over the last one.
+    signingConfigs {
+        family {
+            storeFile file('merry-blasters.keystore')
+            storePassword 'android'
+            keyAlias 'merryblasters'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.family
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.family
+        }
     }
 
     compileOptions {
