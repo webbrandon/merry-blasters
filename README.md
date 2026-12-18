@@ -43,7 +43,8 @@ git tag v1.0.1
 git push origin main v1.0.1
 ```
 
-Pushing the tag runs the **Release** workflow, which builds and attaches:
+On a phone you can skip git: after the version change is on main, open the repo's Releases page, choose
+**Draft a new release**, type the tag (like `v1.0.1`) and publish. Either way, the tag runs the **Release** workflow, which builds and attaches:
 
 - `MerryBlasters-<version>-android.apk` (signed with the family key in `android/app`, so each APK installs over the last one)
 - `MerryBlasters-<version>-mac-arm64.zip` (Apple Silicon) and `-mac-x64.zip` (Intel), ad-hoc signed
