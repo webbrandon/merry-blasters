@@ -22,7 +22,12 @@ if [ -n "${MAC_CERT_P12:-}" ]; then
   security set-key-partition-list -S apple-tool:,apple:,codesign: -k "$KCP" "$KC" >/dev/null
   security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
   rm -f "$RUNNER_TEMP/mac.p12"
-  SIGN=(--osx-sign)   # Developer ID identity from the keychain, hardened runtime
+  # Apps shared outside the Mac App Store must use a Developer ID Application certificate.
+  if ! security find-identity -v -p codesigning "$KC" | grep -q '"Developer ID Application:'; then
+    echo "::error::MAC_CERT_P12_BASE64 must be a Developer ID Application certificate (for apps shared outside the App Store)."
+    security find-identity -v -p codesigning "$KC"; exit 1
+  fi
+  SIGN=(--osx-sign.identity="Developer ID Application")   # hardened runtime, Electron's default entitlements
   echo "Signing with a Developer ID certificate"
 else
   echo "::notice::Mac signing secrets aren't set yet, so the Mac apps are ad-hoc signed."

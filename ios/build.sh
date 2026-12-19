@@ -30,6 +30,12 @@ security import "$RUNNER_TEMP/cert.p12" -P "${IOS_CERT_PASSWORD:-}" -A -t cert -
 security set-key-partition-list -S apple-tool:,apple: -k "$KCP" "$KC" >/dev/null
 security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
 rm -f "$RUNNER_TEMP/cert.p12"
+# iPhone apps are signed with an Apple Distribution certificate for Ad Hoc, TestFlight and the App Store
+# alike (Developer ID is Mac-only). Where it can be installed is set by the profile and IOS_EXPORT_METHOD.
+if ! security find-identity -v -p codesigning "$KC" | grep -qE '"(Apple|iPhone) Distribution:'; then
+  echo "::error::IOS_CERT_P12_BASE64 must be an Apple Distribution certificate."
+  security find-identity -v -p codesigning "$KC"; exit 1
+fi
 
 # Provisioning profile.
 PROFILE="$RUNNER_TEMP/mb.mobileprovision"
