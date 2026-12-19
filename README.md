@@ -35,6 +35,11 @@ On phones the playfield stretches to fill the screen's height. On the title scre
 **Tilt to steer** to fly the sleigh by tilting the phone left and right (keep a finger down to
 fire). The way you hold the phone when a game starts counts as level. The setting is remembered.
 
+## Gift intro
+
+The game opens on a wrapped present with a gift tag from The Clark 5. Add `?to=Name` to the web
+link (for example `index.html?to=Grandma`) to put that person's name on the tag.
+
 ## Versions and releases
 
 The version lives in the `VERSION` file and shows at the bottom of the title screen.

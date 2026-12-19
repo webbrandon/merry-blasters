@@ -39,7 +39,7 @@ if(/[?&]app\b/.test(location.search))document.documentElement.classList.add('app
 // ---------- basics ----------
 const W=224,SX=20,SY=15;
 let H=288,FH=262,PY=FH-16,OY=0; // H grows to fill tall phone screens; OY centres fixed layouts
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const stage=document.getElementById('stage');
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -197,8 +197,81 @@ const WAVES=[
 ];
 const BOARD=[['grum','50'],['cake','80'],['pine','100'],['ember','120']];
 
+// ---------- festive extras ----------
+const FROM='THE CLARK 5';
+const LIGHTS=['#ee4b55','#ffd24a','#63d86a','#7cc4ff','#ff9fb0'];
+// ?to=Name on the link puts the recipient's name on the gift tag
+let TO='';try{const q=new URLSearchParams(location.search).get('to');if(q)TO=q.toUpperCase().replace(/[^A-Z0-9 !'.,-]/g,'').trim().slice(0,16)}catch(e){}
+function garland(y0,sag,step){ // a draped string of blinking bulbs
+  const loops=4,lw=W/loops,yy=x=>y0+Math.round(Math.sin((x%lw)/lw*Math.PI)*sag);
+  ctx.fillStyle='#2f9a45';for(let x=0;x<W;x++)ctx.fillRect(x,yy(x),1,1);
+  let i=0;for(let x=Math.round(step/2);x<W;x+=step,i++){const y=yy(x)+1,c=LIGHTS[i%LIGHTS.length],on=((frame>>4)+i)%5!==0;
+    if(on){ctx.globalAlpha=.22;ctx.fillStyle=c;ctx.fillRect(x-3,y-1,7,8);ctx.globalAlpha=1}
+    ctx.fillStyle='#1f5a35';ctx.fillRect(x-1,y,3,1);
+    ctx.fillStyle=on?c:'#3a3f6a';ctx.fillRect(x-1,y+1,3,3);ctx.fillRect(x,y+4,1,1);
+    if(on){ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y+1,1,1)}}
+}
+function pineTree(x,yb,h){ // little snowy pine with fairy lights
+  for(let r=0;r<h;r++){const w=1+Math.floor(r*.55)*2;ctx.fillStyle=r%3===0?'#e9ecff':'#2f9a45';ctx.fillRect(x-(w>>1),yb-h+r,w,1)}
+  ctx.fillStyle='#6b3a22';ctx.fillRect(x-1,yb,2,2);
+  ctx.fillStyle='#ffd24a';ctx.fillRect(x,yb-h-1,1,1);
+  for(let r=3;r<h;r+=3){const w=Math.floor(r*.55);if(((frame>>5)+r)%2)ctx.fillStyle=LIGHTS[r%5],ctx.fillRect(x-w+((r*7)%Math.max(1,w*2)),yb-h+r+1,1,1)}
+}
+function drift(yb){ // snow bank along the bottom of the screen
+  for(let x=0;x<W;x++){const h=4+Math.round(1.6*Math.sin(x*.08)+1.2*Math.sin(x*.21+1));ctx.fillStyle='#e9ecff';ctx.fillRect(x,yb-h,1,h);ctx.fillStyle='#b9c0e8';ctx.fillRect(x,yb-1,1,1)}
+  pineTree(10,yb-4,15);pineTree(24,yb-3,11);pineTree(38,yb-4,13);
+}
+function ribbon(cx,y,text){ // red ribbon banner with notched tails
+  const w=text.length*6+20,x=Math.round(cx-w/2);
+  for(const [tx,d] of [[x-10,-1],[x+w-2,1]]){ctx.fillStyle='#8a1626';ctx.fillRect(tx,y+3,12,11);ctx.fillStyle='#11163a';const nx=d<0?tx:tx+9;ctx.fillRect(nx,y+7,3,3);ctx.fillRect(d<0?nx:nx+1,y+6,2,5)}
+  ctx.fillStyle='#c8283a';ctx.fillRect(x,y,w,13);ctx.fillStyle='#ee4b55';ctx.fillRect(x,y,w,1);ctx.fillStyle='#8a1626';ctx.fillRect(x,y+12,w,1);
+  ctx.fillStyle='#ffd24a';ctx.fillRect(x+3,y+2,w-6,1);ctx.fillRect(x+3,y+10,w-6,1);
+  txt(text,cx,y+3,'#ffd24a',1,'c','#5a0d18');
+}
+// the wrapped present that opens the game
+let giftOpen=-1,giftParts=[];
+function updGift(taps){
+  if(giftOpen<0){
+    if(taps.length||pressed('fire')||pressed('start')){giftOpen=0;au();SFX.star();[0,.08,.16,.24,.32].forEach((w,i)=>bell(1+i*.1,w));
+      for(let i=0;i<90;i++){const a=-Math.PI*(.1+rnd()*.8),v=1+rnd()*2.6;giftParts.push({x:W/2+(rnd()-.5)*60,y:112+OY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:60+rnd()*50,c:LIGHTS[i%5],s:rnd()<.3?2:1})}}
+    return}
+  giftOpen++;for(const p of giftParts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.99;p.l--}
+  if(giftOpen>95||(giftOpen>20&&(taps.length||pressed('fire'))))state='title',giftParts=[];
+}
+function drawGift(){
+  bg();garland(0,6,14);
+  ctx.save();ctx.translate(0,OY);
+  txt('SPECIAL DELIVERY!',W/2,30,'#ffd24a',2,'c','#a3202e');
+  txt('A PRESENT IS WAITING FOR YOU',W/2,54,'#b9c0e8',1,'c');
+  const o=giftOpen,shake=o<0&&(frame%100)<14?((frame>>1)%2?1:-1):0,bx=62+shake;
+  // box
+  ctx.fillStyle='#a3202e';ctx.fillRect(bx,108,100,58);ctx.fillStyle='#c8283a';ctx.fillRect(bx,108,96,56);
+  ctx.fillStyle='#e9ecff';for(let yy=114;yy<162;yy+=10)for(let xx=bx+6+((yy/10)%2)*5;xx<bx+94;xx+=10){ctx.fillRect(xx,yy,1,3);ctx.fillRect(xx-1,yy+1,3,1)}
+  ctx.fillStyle='#ffd24a';ctx.fillRect(bx+44,108,12,58);ctx.fillRect(bx,130,100,10);ctx.fillStyle='#d9a72a';ctx.fillRect(bx+54,108,2,58);ctx.fillRect(bx,138,100,2);
+  // lid and bow (fly off when opened)
+  const ly=o<0?92:92-o*3.2,la=o<0?1:Math.max(0,1-o/40);
+  ctx.globalAlpha=la;const lx=o<0?bx-6:bx-6+o*.6;
+  ctx.fillStyle='#c8283a';ctx.fillRect(lx,ly,112,16);ctx.fillStyle='#ee4b55';ctx.fillRect(lx,ly,112,2);ctx.fillStyle='#8a1626';ctx.fillRect(lx,ly+14,112,2);
+  ctx.fillStyle='#ffd24a';ctx.fillRect(lx+50,ly,12,16);
+  for(let r=0;r<16;r++){const w=Math.round(Math.sin((r+.5)/16*Math.PI)*15)+1,hole=Math.max(0,w-6);
+    for(const sgn of [-1,1]){const x0=sgn<0?lx+52-w:lx+60;ctx.fillStyle='#d9a72a';ctx.fillRect(x0,ly-17+r,w,1);
+      if(r>2&&r<13){ctx.fillStyle='#ffd24a';ctx.fillRect(x0+(sgn<0?0:1),ly-17+r,w-1,1);ctx.fillStyle='#a3202e';ctx.fillRect(sgn<0?x0+3:x0+3,ly-17+r,hole>>1,1)}}}
+  ctx.fillStyle='#d9a72a';ctx.fillRect(lx+46,ly-2,6,6);ctx.fillRect(lx+60,ly-2,6,6);
+  ctx.fillStyle='#d9a72a';ctx.fillRect(lx+52,ly-9,8,8);ctx.fillStyle='#ffd24a';ctx.fillRect(lx+53,ly-8,6,6);
+  ctx.globalAlpha=1;
+  // gift tag
+  ctx.fillStyle='#e9ecff';ctx.fillRect(40,178,144,34);ctx.fillStyle='#f6f4ee';ctx.fillRect(41,179,142,32);
+  box(42,180,140,30,'#2f9a45');ctx.fillStyle='#11163a';ctx.fillRect(48,186,3,3);ctx.fillStyle='#ffd24a';ctx.fillRect(50,166,1,20);
+  txt('TO: '+(TO||'YOU!'),W/2+4,184,'#a3202e',1,'c');
+  txt('FROM: '+FROM,W/2+4,197,'#2f9a45',1,'c');
+  if(o<0){if((frame>>5)%2)txt(coarse?'TAP TO OPEN':'PRESS FIRE TO OPEN',W/2,230,'#f6f4ee',1,'c','#a3202e')}
+  else{txt('HO HO HO!',W/2,72,'#63d86a',2,'c','#1f5a35');for(const p of giftParts)if(p.l>0){ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,p.s,p.s)}}
+  ctx.restore();drift(H);
+  if(o>60){ctx.fillStyle='rgba(17,22,58,'+Math.min(1,(o-60)/35)+')';ctx.fillRect(0,0,W,H)}
+}
+
 // ---------- state ----------
-let state='title',G=null,menu=0,frame=0,overT=0,pauseSel=0,hi=0;
+let state='gift',G=null,menu=0,frame=0,overT=0,pauseSel=0,hi=0;
 try{hi=+localStorage.getItem('merryBlastersHi')||0}catch(e){}
 const snow=Array.from({length:70},()=>({x:rnd()*W,y:rnd()*H,v:.15+rnd()*.45,s:rnd()<.25?2:1,ph:rnd()*6}));
 let twinkle=[];const mkTwinkle=()=>{twinkle=Array.from({length:Math.round(26*H/288)},()=>({x:rnd()*W,y:rnd()*(FH-40),p:rnd()*100}))};mkTwinkle();
@@ -294,6 +367,7 @@ function update(){
   frame++;readInput();tickMusic();
   for(const f of snow){f.y+=f.v;f.x+=Math.sin(frame*.01+f.ph)*.15;if(f.y>H){f.y=-2;f.x=rnd()*W}}
   const taps=inp.taps;inp.taps=[];
+  if(state==='gift')return updGift(taps);
   if(state==='title')return updTitle(taps);
   if(state==='pause')return updPause(taps);
   if(state==='over')return updOver(taps);
@@ -439,7 +513,7 @@ function bg(){
 }
 function hud(){
   const g=G;ctx.fillStyle='#11163a';ctx.fillRect(0,FH,W,H-FH);
-  ctx.fillStyle='#3fae5a';for(let x=2;x<W;x+=6)ctx.fillRect(x,FH+1,3,1);
+  ctx.fillStyle='#2f9a45';ctx.fillRect(0,FH+1,W,1);for(let x=4,i=0;x<W;x+=10,i++){const on=((frame>>4)+i)%5!==0;ctx.fillStyle=on?LIGHTS[i%5]:'#3a3f6a';ctx.fillRect(x,FH+2,2,2)}
   box(2,FH+4,72,21,'#3fae5a');
   const n=Math.min(g.lives,5);for(let i=0;i<n;i++)ctx.drawImage(SP.santa[0],5+i*11,FH+6);
   if(g.lives>5)txt('+'+(g.lives-5),60,FH+7,'#f6f4ee');
@@ -479,10 +553,10 @@ function drawGame(){
   hud();
 }
 function drawTitle(){
-  bg();ctx.save();ctx.translate(0,OY);
+  bg();garland(0,6,14);ctx.save();ctx.translate(0,OY);
   txt('MERRY',W/2,14,'#ee4b55',3,'c','#ffd24a');
   txt('BLASTERS',W/2,40,'#63d86a',3,'c','#2f9a45');
-  txt('A HOLIDAY SPACE SHOOTER',W/2,68,'#b9c0e8',1,'c');
+  ribbon(W/2,64,'FROM: '+FROM);
   const af=Math.floor(frame/22)%2;
   BOARD.forEach(([k,p],i)=>{const x=i%2?126:20,y=88+Math.floor(i/2)*18;spr(k,x+6,y+3,af);txt('= '+p,x+18,y,'#f6f4ee')});
   spr('cane',26,127);spr('orn',38,127);txt('= POWER UPS',50,124,'#f6f4ee');
@@ -497,9 +571,9 @@ function drawTitle(){
     txt(tilt?'TILT TO STEER: ON':'TILT TO STEER: OFF',W/2,249,tilt?'#63d86a':'#b9c0e8',1,'c');
     txt(tilt?'TILT PHONE TO FLY - FINGER DOWN FIRES':'DRAG TO FLY - FINGER DOWN FIRES',W/2,263,'#8f97c8',1,'c')}
   else txt(coarse?'DRAG TO FLY - FINGER DOWN FIRES':'ARROWS MOVE - SPACE FIRES',W/2,252,'#8f97c8',1,'c');
-  txt('HI '+String(hi).padStart(9,'0'),W/2,tiltOK?275:272,'#ffd24a',1,'c');
-  txt('V'+VERSION,W-3,281,'#5a6299',1,'r');
-  ctx.restore();
+  txt('HI '+String(hi).padStart(9,'0'),W/2,tiltOK?274:272,'#ffd24a',1,'c');
+  ctx.restore();drift(H);
+  txt('V'+VERSION,W-3,H-17,'#5a6299',1,'r');
 }
 function drawPause(){
   drawGame();ctx.fillStyle='rgba(10,12,35,.78)';ctx.fillRect(0,0,W,FH);
@@ -516,11 +590,12 @@ function drawOver(){
   txt('TOTAL SCORE',W/2,132,'#63d86a',1,'c');txt(String(G.score).padStart(9,'0'),W/2,144,'#ffd24a',2,'c','#a3202e');
   if(G.newHi&&(frame>>4)%2)txt('NEW HIGH SCORE!',W/2,170,'#f6f4ee',1,'c');
   if(overT>70)txt(coarse?'TAP TO GO ON':'PRESS FIRE TO GO ON',W/2,196,'#b9c0e8',1,'c');
+  txt('WITH LOVE FROM '+FROM,W/2,222,'#ff9fb0',1,'c');
   ctx.restore();
 }
 function draw(){
   ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=false;
-  if(state==='title')drawTitle();else if(state==='pause')drawPause();else if(state==='over')drawOver();else drawGame();
+  if(state==='gift')drawGift();else if(state==='title')drawTitle();else if(state==='pause')drawPause();else if(state==='over')drawOver();else drawGame();
 }
 
 // ---------- sizing ----------
