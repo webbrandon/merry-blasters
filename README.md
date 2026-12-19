@@ -29,6 +29,12 @@ pixel art, font and sound are all drawn or synthesized in code, so it runs offli
   `web/index.html` into `mac/app/`, then
   `npx electron-packager mac/app "Merry Blasters" --platform=darwin --arch=arm64 --icon=mac/icon.icns`.
 
+## Phones
+
+On phones the playfield stretches to fill the screen's height. On the title screen, tap
+**Tilt to steer** to fly the sleigh by tilting the phone left and right (keep a finger down to
+fire). The way you hold the phone when a game starts counts as level. The setting is remembered.
+
 ## Versions and releases
 
 The version lives in the `VERSION` file and shows at the bottom of the title screen.

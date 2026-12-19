@@ -37,12 +37,20 @@ footer{font:400 10px/1.6 "Press Start 2P",ui-monospace,monospace;color:#b9c0e8;t
 if(/[?&]app\b/.test(location.search))document.documentElement.classList.add('app');
 {
 // ---------- basics ----------
-const W=224,H=288,FH=262,PY=FH-16,SX=20,SY=15;
+const W=224,SX=20,SY=15;
+let H=288,FH=262,PY=FH-16,OY=0; // H grows to fill tall phone screens; OY centres fixed layouts
 const VERSION='1.0.0';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const stage=document.getElementById('stage');
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const coarse=matchMedia('(pointer:coarse)').matches;
+// tilt steering (phones): left/right roll of the phone moves the sleigh
+const tiltOK=coarse&&'DeviceOrientationEvent' in window;
+let tilt=false,tiltG=null,tiltZero=0,tiltAsked=false;
+try{tilt=tiltOK&&localStorage.getItem('merryBlastersTilt')==='1'}catch(e){}
+addEventListener('deviceorientation',e=>{if(e.gamma!=null)tiltG=e.gamma});
+function askTilt(){if(tiltAsked)return;tiltAsked=true;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().catch(()=>{})}
+const tiltOn=()=>tilt&&tiltG!=null;
 
 // ---------- pixel art (all original) ----------
 const PAL={g:'#63d86a',G:'#2f9a45',r:'#ee4b55',R:'#a3202e',w:'#f6f4ee',y:'#ffd24a',Y:'#e8951c',k:'#1a1426',s:'#f7c9a1',p:'#ff9fb0',b:'#7cc4ff',B:'#3a6fd8',o:'#ff8a2a',d:'#3b3b4d'};
@@ -193,13 +201,14 @@ const BOARD=[['grum','50'],['cake','80'],['pine','100'],['ember','120']];
 let state='title',G=null,menu=0,frame=0,overT=0,pauseSel=0,hi=0;
 try{hi=+localStorage.getItem('merryBlastersHi')||0}catch(e){}
 const snow=Array.from({length:70},()=>({x:rnd()*W,y:rnd()*H,v:.15+rnd()*.45,s:rnd()<.25?2:1,ph:rnd()*6}));
-const twinkle=Array.from({length:26},()=>({x:rnd()*W,y:rnd()*(FH-40),p:rnd()*100}));
+let twinkle=[];const mkTwinkle=()=>{twinkle=Array.from({length:Math.round(26*H/288)},()=>({x:rnd()*W,y:rnd()*(FH-40),p:rnd()*100}))};mkTwinkle();
 
 function newGame(mi,wave=1,score=0,lives){
   const m=MODES[mi];
   G={mi,mode:m,wave,score,lives:lives??m.lives,t:0,ft:0,ens:[],shots:[],bombs:[],parts:[],pops:[],picks:[],
      px:W/2,pinv:120,pdead:0,dbl:0,shield:0,freeze:0,nextLife:(Math.floor(score/20000)+1)*20000,clear:0,cool:0,bell:30,banner:110,lvl:1};
   state='play';mus=null;setupWave();
+  tiltZero=tiltG==null?0:Math.max(-20,Math.min(20,tiltG)); // the way they hold the phone at the start is 'level'
 }
 function setupWave(){
   const pat=WAVES[(G.wave-1)%WAVES.length],n=Math.max(...pat.map(r=>r.length));
@@ -214,7 +223,7 @@ function setupWave(){
 }
 function slot(e){
   const sway=Math.sin(G.ft*.018)*Math.max(0,(W-(G.n-1)*SX*1.06)/2-14),spread=1+Math.sin(G.ft*.035)*.06;
-  return{x:W/2+(e.c-(G.n-1)/2)*SX*spread+sway,y:24+e.r*SY};
+  return{x:W/2+(e.c-(G.n-1)/2)*SX*spread+sway,y:24+Math.round(OY*.5)+e.r*SY};
 }
 function burst(x,y,cols,n=14,sp=1.6){for(let i=0;i<n;i++){const a=rnd()*6.283,v=rnd()*sp+.3;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:24+rnd()*20,c:cols[i%cols.length]})}}
 function pop(x,y,s,c='#ffd24a'){G.pops.push({x,y,s,c,l:50})}
@@ -262,7 +271,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 function lpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-stage.addEventListener('pointerdown',e=>{au();cv.focus();const p=lpos(e);inp.touch=true;inp.tx=p.x;inp.taps.push(p);try{stage.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+stage.addEventListener('pointerdown',e=>{au();if(tiltOK)askTilt();cv.focus();const p=lpos(e);inp.touch=true;inp.tx=p.x;inp.taps.push(p);try{stage.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 stage.addEventListener('pointermove',e=>{if(inp.touch)inp.tx=lpos(e).x});
 const up=()=>{inp.touch=false;inp.tx=null};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
@@ -297,13 +306,15 @@ function updTitle(taps){
   if(pressed('up')){menu=(menu+2)%3;SFX.move()}
   if(pressed('down')){menu=(menu+1)%3;SFX.move()}
   if(pressed('fire')||pressed('start'))return newGame(menu);
-  for(const p of taps){const i=Math.floor((p.y-168)/15);if(i>=0&&i<3&&p.y>=168){menu=i}return newGame(menu)}
+  for(const p of taps){
+    if(tiltOK&&p.y-OY>=244&&p.y-OY<260){tilt=!tilt;try{localStorage.setItem('merryBlastersTilt',tilt?'1':'0')}catch(e){}SFX.move();continue}
+    const i=Math.floor((p.y-OY-168)/15);if(i>=0&&i<3&&p.y-OY>=168){menu=i}return newGame(menu)}
 }
 function updPause(taps){
   if(pressed('up')||pressed('down')){pauseSel^=1;SFX.move()}
   if(pressed('fire')||pressed('start')){if(pauseSel){saveHi();state='title';mus=null}else state='play'}
   if(btn.back&&!prev.back){saveHi();state='title';mus=null}
-  for(const p of taps){if(p.y>150&&p.y<172){saveHi();state='title';mus=null}else state='play';break}
+  for(const p of taps){if(p.y-OY>150&&p.y-OY<172){saveHi();state='title';mus=null}else state='play';break}
 }
 function updOver(taps){
   overT++;
@@ -318,7 +329,8 @@ function updGame(){
   if(g.pdead>0){
     if(--g.pdead===0){if(g.lives<=0){g.newHi=saveHi();state='over';overT=0;mus=null;playMusic(SAD,120,false);return}g.px=W/2;g.pinv=120}
   }else{
-    if(inp.tx!=null){const d=inp.tx-g.px;g.px+=clamp(d,-3.2,3.2)}
+    if(tiltOn()){const a=tiltG-tiltZero,d=Math.abs(a)<3?0:a-Math.sign(a)*3;g.px+=clamp(d/14,-1,1)*3}
+    else if(inp.tx!=null){const d=inp.tx-g.px;g.px+=clamp(d,-3.2,3.2)}
     else{let v=btn.ax*2;if(btn.left)v=-1.9;if(btn.right)v=1.9;g.px+=v}
     g.px=clamp(g.px,8,W-8);
     const want=btn.fire||inp.touch||m.inf;
@@ -352,7 +364,7 @@ function updGame(){
         const tgt=g.px+(e.T.weave?Math.sin(e.dt*.05)*40:0);
         e.vx=clamp(e.vx+clamp((tgt-e.x)*.01,-.06,.06),-1.6*sp,1.6*sp);
         e.x=clamp(e.x+e.vx,6,W-6);e.y+=sp;
-        if(m.shots&&e.y>50&&e.y<175&&e.sh<2&&g.pdead===0&&rnd()<.025*m.shots){e.sh++;bomb(e.x,e.y+5)}
+        if(m.shots&&e.y>50&&e.y<FH-87&&e.sh<2&&g.pdead===0&&rnd()<.025*m.shots){e.sh++;bomb(e.x,e.y+5)}
         if(e.y>FH+12){e.y=-14;e.st='ret';e.sh=0}
       }
     }else if(e.st==='ret'){
@@ -461,13 +473,13 @@ function drawGame(){
   }
   for(const p of g.parts){ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,p.l>20?2:1,p.l>20?2:1)}
   for(const p of g.pops)txt(p.s,p.x,p.y,p.c,1,'c','#11163a');
-  if(g.banner>0&&(g.banner>>3)%4){txt('WAVE '+g.wave,W/2,150,'#f6f4ee',2,'c','#a3202e');txt(g.boss?'THE HUMBUG IS HERE!':'GET READY!',W/2,172,'#ffd24a',1,'c')}
-  if(g.clear>0){txt('MERRY',W/2-46,130,'#f6f4ee',2,'c','#a3202e');txt('XMAS',W/2+52,130,'#f6f4ee',2,'c','#a3202e');txt('WAVE '+g.wave+' CLEAR!',W/2,152,'#63d86a',1,'c')}
-  if(g.pdead>0&&g.lives<=0&&g.pdead<60)txt('OH NO!',W/2,150,'#ff9fb0',2,'c')
+  if(g.banner>0&&(g.banner>>3)%4){txt('WAVE '+g.wave,W/2,150+OY,'#f6f4ee',2,'c','#a3202e');txt(g.boss?'THE HUMBUG IS HERE!':'GET READY!',W/2,172+OY,'#ffd24a',1,'c')}
+  if(g.clear>0){txt('MERRY',W/2-46,130+OY,'#f6f4ee',2,'c','#a3202e');txt('XMAS',W/2+52,130+OY,'#f6f4ee',2,'c','#a3202e');txt('WAVE '+g.wave+' CLEAR!',W/2,152+OY,'#63d86a',1,'c')}
+  if(g.pdead>0&&g.lives<=0&&g.pdead<60)txt('OH NO!',W/2,150+OY,'#ff9fb0',2,'c')
   hud();
 }
 function drawTitle(){
-  bg();
+  bg();ctx.save();ctx.translate(0,OY);
   txt('MERRY',W/2,14,'#ee4b55',3,'c','#ffd24a');
   txt('BLASTERS',W/2,40,'#63d86a',3,'c','#2f9a45');
   txt('A HOLIDAY SPACE SHOOTER',W/2,68,'#b9c0e8',1,'c');
@@ -481,22 +493,30 @@ function drawTitle(){
     txt(m.name,W/2+6,y,sel?'#ffd24a':'#8f97c8',1,'c')});
   txt(MODES[menu].desc,W/2,218,'#63d86a',1,'c');
   if((frame>>5)%2)txt(coarse?'TAP TO PLAY':'PRESS FIRE TO PLAY',W/2,236,'#f6f4ee',1,'c','#a3202e');
-  txt(coarse?'DRAG TO FLY - FINGER DOWN FIRES':'ARROWS MOVE - SPACE FIRES',W/2,252,'#8f97c8',1,'c');
-  txt('HI '+String(hi).padStart(9,'0'),W/2,272,'#ffd24a',1,'c');
+  if(tiltOK){ctx.fillStyle=tilt?'#1f5a35':'#232c66';ctx.fillRect(20,246,W-40,13);box(20,246,W-40,13,tilt?'#63d86a':'#5a6299');
+    txt(tilt?'TILT TO STEER: ON':'TILT TO STEER: OFF',W/2,249,tilt?'#63d86a':'#b9c0e8',1,'c');
+    txt(tilt?'TILT PHONE TO FLY - FINGER DOWN FIRES':'DRAG TO FLY - FINGER DOWN FIRES',W/2,263,'#8f97c8',1,'c')}
+  else txt(coarse?'DRAG TO FLY - FINGER DOWN FIRES':'ARROWS MOVE - SPACE FIRES',W/2,252,'#8f97c8',1,'c');
+  txt('HI '+String(hi).padStart(9,'0'),W/2,tiltOK?275:272,'#ffd24a',1,'c');
   txt('V'+VERSION,W-3,281,'#5a6299',1,'r');
+  ctx.restore();
 }
 function drawPause(){
   drawGame();ctx.fillStyle='rgba(10,12,35,.78)';ctx.fillRect(0,0,W,FH);
+  ctx.save();ctx.translate(0,OY);
   txt('PAUSED',W/2,96,'#f6f4ee',3,'c','#a3202e');
   txt((pauseSel===0?'> ':'  ')+'KEEP PLAYING',W/2,134,pauseSel===0?'#ffd24a':'#8f97c8',1,'c');
   txt((pauseSel===1?'> ':'  ')+'QUIT TO TITLE',W/2,158,pauseSel===1?'#ffd24a':'#8f97c8',1,'c');
+  ctx.restore();
 }
 function drawOver(){
   drawGame();ctx.fillStyle='rgba(10,12,35,.78)';ctx.fillRect(0,0,W,FH);
+  ctx.save();ctx.translate(0,OY);
   txt('GAME OVER',W/2,92,'#ee4b55',3,'c','#ffd24a');
   txt('TOTAL SCORE',W/2,132,'#63d86a',1,'c');txt(String(G.score).padStart(9,'0'),W/2,144,'#ffd24a',2,'c','#a3202e');
   if(G.newHi&&(frame>>4)%2)txt('NEW HIGH SCORE!',W/2,170,'#f6f4ee',1,'c');
   if(overT>70)txt(coarse?'TAP TO GO ON':'PRESS FIRE TO GO ON',W/2,196,'#b9c0e8',1,'c');
+  ctx.restore();
 }
 function draw(){
   ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=false;
@@ -507,6 +527,8 @@ function draw(){
 let scale=1;
 function fit(){
   const r=stage.getBoundingClientRect(),bw=coarse?6:10;
+  const nh=Math.round(clamp(W*(r.height-bw)/(r.width-bw),288,520));
+  if(nh!==H){H=nh;FH=H-26;PY=FH-16;OY=Math.round((H-288)/2);mkTwinkle()}
   const s=Math.max(.5,Math.min((r.width-bw)/W,(r.height-bw)/H));
   cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';
   scale=Math.max(1,Math.ceil(s*(window.devicePixelRatio||1)));cv.width=W*scale;cv.height=H*scale;
