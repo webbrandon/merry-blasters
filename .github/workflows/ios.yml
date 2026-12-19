@@ -1,0 +1,13 @@
+name: Check iOS build
+on:
+  push:
+    branches: ['**']
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Unsigned iPhone build
+        run: bash ios/build.sh

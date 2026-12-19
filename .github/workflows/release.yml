@@ -103,8 +103,29 @@ jobs:
           name: windows
           path: MerryBlasters-*-windows-x64.zip
 
+  ios:
+    needs: version
+    runs-on: macos-latest
+    env:
+      V: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build iPhone app
+        env:
+          IOS_CERT_P12: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD }}
+        run: bash ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: MerryBlasters-*-ios.ipa
+          if-no-files-found: ignore
+
   release:
-    needs: [version, android, mac, windows]
+    needs: [version, android, mac, windows, ios]
     runs-on: ubuntu-latest
     env:
       V: ${{ needs.version.outputs.version }}

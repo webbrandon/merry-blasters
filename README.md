@@ -40,6 +40,26 @@ fire). The way you hold the phone when a game starts counts as level. The settin
 The game opens on a wrapped present with a gift tag from The Clark 5. Add `?to=Name` to the web
 link (for example `index.html?to=Grandma`) to put that person's name on the tag.
 
+## iPhone and iPad
+
+`ios/` wraps the game in a small Swift app (project made by XcodeGen from `ios/project.yml`).
+Every push runs an unsigned check build. Release builds attach a signed
+`MerryBlasters-<version>-ios.ipa` once these repository secrets exist
+(Settings > Secrets and variables > Actions):
+
+| Secret | What it is |
+| --- | --- |
+| `IOS_TEAM_ID` | Your Apple Developer Team ID |
+| `IOS_CERT_P12_BASE64` | Apple Distribution certificate exported as .p12, then base64 |
+| `IOS_CERT_PASSWORD` | The password you gave that .p12 |
+| `IOS_PROFILE_BASE64` | Provisioning profile for `ai.gestura.merryblasters`, base64 |
+
+Make the base64 values on a Mac with `base64 -i file.p12 | pbcopy`.
+
+The repository variable `IOS_EXPORT_METHOD` picks how it is signed: `release-testing` (Ad Hoc, the
+default; installs only on iPhones registered in your developer account) or `app-store-connect`
+(for TestFlight or the App Store; the profile has to be the matching kind).
+
 ## Versions and releases
 
 The version lives in the `VERSION` file and shows at the bottom of the title screen.
@@ -60,6 +80,7 @@ On a phone you can skip git: after the version change is on main, open the repo'
 - `MerryBlasters-<version>-android.apk` (signed with the family key in `android/app`, so each APK installs over the last one)
 - `MerryBlasters-<version>-mac-arm64.zip` (Apple Silicon) and `-mac-x64.zip` (Intel), ad-hoc signed
 - `MerryBlasters-<version>-windows-x64.zip` (unzip and run `Merry Blasters.exe`)
+- `MerryBlasters-<version>-ios.ipa` (once the iOS signing secrets are set)
 
 The Mac and Windows apps aren't signed with a paid developer certificate, so the first launch needs
 right-click > Open on a Mac, or "More info > Run anyway" on Windows.
