@@ -35,10 +35,17 @@ On phones the playfield stretches to fill the screen's height. On the title scre
 **Tilt to steer** to fly the sleigh by tilting the phone left and right (keep a finger down to
 fire). The way you hold the phone when a game starts counts as level. The setting is remembered.
 
-## Gift intro
+## Gift site and cards
 
-The game opens on a wrapped present with a gift tag from The Clark 5. Add `?to=Name` to the web
-link (for example `index.html?to=Grandma`) to put that person's name on the tag.
+The **Gift site** workflow publishes `web/` to GitHub Pages on every push to main:
+
+- `https://webbrandon.github.io/merry-blasters/?to=Grandma` opens the game on a wrapped present with
+  that name on the tag. The name is remembered, so it stays when someone adds the game to their
+  home screen (it works offline after that).
+- `https://webbrandon.github.io/merry-blasters/gift.html` makes a printable card for each name, with
+  a QR code to their link, plus Copy link and Share buttons.
+
+One-time setup: in the repo's Settings > Pages, set Source to **GitHub Actions**.
 
 ## Signing for iPhone and Mac
 

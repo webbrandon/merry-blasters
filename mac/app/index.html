@@ -6,6 +6,12 @@
 <title>Merry Blasters</title>
 <meta name="claude:search" content="Merry Blasters is a retro holiday arcade space shooter. You fly a little rocket sleigh at the bottom of the screen and blast pixel-art gremlins, fruitcakes and tree-shaped darts that hover in a Christmas-tree formation and swoop down to attack. It looks like an 8-bit arcade game on a snowy night, with candy canes, gold ornaments, a star, Santa-head lives and a total score counter. Plays with keyboard, gamepad or touch, with an easy no-game-over mode for little kids.">
 <meta name="theme-color" content="#11163a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Merry Blasters">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +40,7 @@ footer{font:400 10px/1.6 "Press Start 2P",ui-monospace,monospace;color:#b9c0e8;t
   <footer>Arrows or A/D move · Space fires · P pauses · M sound · gamepads work too</footer>
 </main>
 <script>
-if(/[?&]app\b/.test(location.search))document.documentElement.classList.add('app');
+if(/[?&]app\b/.test(location.search)||navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('app');
 {
 // ---------- basics ----------
 const W=224,SX=20,SY=15;
@@ -201,7 +207,7 @@ const BOARD=[['grum','50'],['cake','80'],['pine','100'],['ember','120']];
 const FROM='THE CLARK 5';
 const LIGHTS=['#ee4b55','#ffd24a','#63d86a','#7cc4ff','#ff9fb0'];
 // ?to=Name on the link puts the recipient's name on the gift tag
-let TO='';try{const q=new URLSearchParams(location.search).get('to');if(q)TO=q.toUpperCase().replace(/[^A-Z0-9 !'.,-]/g,'').trim().slice(0,16)}catch(e){}
+let TO='';try{const q=new URLSearchParams(location.search).get('to');if(q){TO=q.toUpperCase().replace(/[^A-Z0-9 !'.,-]/g,'').trim().slice(0,16);localStorage.setItem('merryBlastersTo',TO)}else TO=localStorage.getItem('merryBlastersTo')||''}catch(e){}
 function garland(y0,sag,step){ // a draped string of blinking bulbs
   const loops=4,lw=W/loops,yy=x=>y0+Math.round(Math.sin((x%lw)/lw*Math.PI)*sag);
   ctx.fillStyle='#2f9a45';for(let x=0;x<W;x++)ctx.fillRect(x,yy(x),1,1);
@@ -626,6 +632,8 @@ function start(d){
 }
 window.__mb={get state(){return state},get G(){return G},newGame,setState:s=>state=s};
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+// works offline once installed from the gift site
+try{if(!hot&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>

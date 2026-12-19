@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Blasters gift cards</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11163a;--ink:#f6f4ee;--red:#c8283a;--gold:#ffd24a;--green:#2f9a45;--muted:#b9c0e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+h1,.px{font-family:'Press Start 2P',monospace}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;color:var(--gold);text-shadow:2px 2px 0 #a3202e;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}
+.panel{background:#1a2150;border:2px solid #3fae5a;border-radius:6px;padding:16px;display:grid;gap:12px}
+label{font-weight:600}
+textarea,input{width:100%;background:#0c1030;color:var(--ink);border:1px solid #5a6299;border-radius:4px;padding:8px;font:inherit}
+textarea{min-height:110px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:12px 'Press Start 2P',monospace;background:var(--red);color:var(--ink);border:2px solid var(--gold);border-radius:4px;padding:10px 12px;cursor:pointer}
+button.alt{background:#232c66;border-color:#5a6299}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:22px}
+.wrap{display:grid;gap:8px}
+.card{background:#fffaf0;color:#1b1f3a;border:6px solid var(--red);outline:3px solid var(--gold);outline-offset:-12px;border-radius:6px;padding:22px 18px 16px;text-align:center;position:relative;overflow:hidden;break-inside:avoid}
+.lights{position:absolute;left:0;right:0;top:4px;height:14px}
+.card h2{font:14px/1.4 'Press Start 2P',monospace;margin:12px 0 6px;color:#a3202e}
+.card .t{font:11px/1.7 'Press Start 2P',monospace;margin:6px 0}
+.card .to{color:#a3202e}.card .from{color:var(--green)}
+.card canvas.gift{image-rendering:pixelated;width:120px;height:84px;display:block;margin:6px auto}
+.card .qr{width:150px;height:150px;margin:8px auto 4px}
+.card .qr svg{width:100%;height:100%}
+.card .scan{font:10px 'Press Start 2P',monospace;color:#1b1f3a;margin:4px 0 8px}
+.card .note{font-style:italic;margin:4px 0 8px}
+.card .small{font-size:11px;color:#4a5080;line-height:1.4}
+.link{font-size:12px;color:var(--muted);word-break:break-all}
+@media print{
+  body{background:#fff}
+  main>*:not(.cards){display:none}
+  .cards{grid-template-columns:1fr 1fr;gap:12px;margin:0}
+  .wrap>*:not(.card){display:none}
+  .card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Merry Blasters gift cards</h1>
+  <p class="lead">Type the names of the people you're giving the game to. Each one gets a card with a QR code. Scanning it opens the game on a wrapped present with their name on the tag.</p>
+  <div class="panel">
+    <label for="names">Names, one per line</label>
+    <textarea id="names" placeholder="Grandma&#10;Uncle Joe&#10;The Smiths"></textarea>
+    <label for="note">A short note for every card (optional)</label>
+    <input id="note" maxlength="90" placeholder="Happy holidays! Can you beat our high score?">
+    <div class="row">
+      <button id="make">Make cards</button>
+      <button id="print" class="alt">Print</button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+</main>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+const FROM='The Clark 5';
+const game=new URL('index.html',location.href);
+const LIGHTS=['#ee4b55','#ffd24a','#63d86a','#7cc4ff','#ff9fb0'];
+const $=id=>document.getElementById(id);
+const clean=n=>n.trim().replace(/\s+/g,' ').slice(0,16);
+function link(name){const u=new URL(game);u.searchParams.set('to',name);return u.href}
+function present(cv){ // little pixel present, same style as the game's
+  const c=cv.getContext('2d');cv.width=60;cv.height=42;
+  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  r(8,16,44,26,'#a3202e');r(8,16,42,25,'#c8283a');
+  for(let y=20;y<40;y+=6)for(let x=12+((y/6)%2)*3;x<48;x+=6)r(x,y,1,1,'#f6f4ee');
+  r(27,16,6,26,'#ffd24a');r(8,26,44,5,'#ffd24a');
+  r(5,10,50,7,'#c8283a');r(5,10,50,1,'#ee4b55');r(27,10,6,7,'#ffd24a');
+  for(let i=0;i<7;i++){const w=Math.round(Math.sin((i+.5)/7*Math.PI)*8)+1;r(29-w,3+i,w,1,'#ffd24a');r(31,3+i,w,1,'#ffd24a')}
+  r(28,7,4,4,'#d9a72a');
+}
+function lights(el){ // string of bulbs across the top of the card
+  const n=14;let h='';for(let i=0;i<n;i++){const x=(i+.5)/n*100;h+=`<span style="position:absolute;left:${x}%;top:${i%2?5:2}px;width:7px;height:9px;border-radius:3px 3px 4px 4px;background:${LIGHTS[i%5]};box-shadow:0 0 6px ${LIGHTS[i%5]}"></span>`}
+  el.innerHTML=`<svg width="100%" height="10" preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0"><path d="M0 2 Q7 9 14 2 T28 2 T42 2 T56 2 T70 2 T84 2 T100 2" stroke="#2f9a45" fill="none" stroke-width="1"/></svg>`+h;
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function make(){
+  const names=$('names').value.split('\n').map(clean).filter(Boolean);
+  const note=$('note').value.trim();
+  const out=$('cards');out.innerHTML='';
+  if(!names.length){out.innerHTML='<p class="lead">Add at least one name above.</p>';return}
+  for(const n of names){
+    const url=link(n);
+    const q=qrcode(0,'M');q.addData(url);q.make();
+    const wrap=document.createElement('div');wrap.className='wrap';
+    wrap.innerHTML=`<div class="card"><div class="lights"></div>
+      <h2>MERRY BLASTERS</h2>
+      <canvas class="gift"></canvas>
+      <div class="t to">TO: ${esc(n.toUpperCase())}</div>
+      <div class="t from">FROM: ${esc(FROM.toUpperCase())}</div>
+      ${note?`<div class="note">${esc(note)}</div>`:''}
+      <div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div>
+      <div class="scan">SCAN TO UNWRAP</div>
+      <div class="small">Plays right in your phone's browser. On iPhone, tap Share, then Add to Home Screen to keep it.</div>
+    </div>
+    <div class="link">${esc(url)}</div>
+    <div class="row"><button class="alt copy">Copy link</button>${navigator.share?'<button class="alt share">Share</button>':''}</div>`;
+    present(wrap.querySelector('canvas'));lights(wrap.querySelector('.lights'));
+    wrap.querySelector('.copy').onclick=e=>{navigator.clipboard.writeText(url).then(()=>{e.target.textContent='Copied'})};
+    const sh=wrap.querySelector('.share');
+    if(sh)sh.onclick=()=>navigator.share({title:'A present from '+FROM,text:'Merry Christmas, '+n+'! Tap to unwrap your present from '+FROM+'.',url}).catch(()=>{});
+    out.appendChild(wrap);
+  }
+}
+$('make').onclick=make;
+$('print').onclick=()=>{if(!$('cards').children.length)make();window.print()};
+})();
+</script>
+</body>
+</html>
