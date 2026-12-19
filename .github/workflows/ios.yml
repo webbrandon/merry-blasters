@@ -1,13 +1,22 @@
-name: Check iOS build
+name: Check Apple builds
 on:
   push:
     branches: ['**']
-    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'mac/**', 'web/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 jobs:
-  build:
+  ios:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
       - name: Unsigned iPhone build
         run: bash ios/build.sh
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Mac build (ad-hoc signed)
+        run: bash mac/build.sh

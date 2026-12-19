@@ -53,22 +53,13 @@ jobs:
         with:
           node-version: '22'
       - name: Build Mac apps
-        working-directory: mac
-        run: |
-          npm ci
-          sed -i '' "s/^const VERSION='[^']*';/const VERSION='$V';/" ../web/index.html
-          cp ../web/index.html app/index.html
-          (cd app && npm pkg set version="$V")
-          npx electron-packager app "Merry Blasters" --platform=darwin --arch=arm64,x64 \
-            --icon=icon.icns --app-bundle-id=ai.gestura.merryblasters \
-            --app-version="$V" --build-version="$V" \
-            --app-category-type=public.app-category.arcade-games --out=dist --overwrite
-          for a in arm64 x64; do
-            app="dist/Merry Blasters-darwin-$a/Merry Blasters.app"
-            codesign --force --deep --sign - --entitlements ent.plist "$app"
-            codesign --verify --deep --strict "$app"
-            ditto -c -k --keepParent "$app" "$GITHUB_WORKSPACE/MerryBlasters-$V-mac-$a.zip"
-          done
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: bash mac/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: mac
@@ -115,7 +106,7 @@ jobs:
           IOS_CERT_P12: ${{ secrets.IOS_CERT_P12_BASE64 }}
           IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
           IOS_PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
-          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           IOS_EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD }}
         run: bash ios/build.sh
       - uses: actions/upload-artifact@v4

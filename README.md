@@ -40,25 +40,53 @@ fire). The way you hold the phone when a game starts counts as level. The settin
 The game opens on a wrapped present with a gift tag from The Clark 5. Add `?to=Name` to the web
 link (for example `index.html?to=Grandma`) to put that person's name on the tag.
 
-## iPhone and iPad
+## Signing for iPhone and Mac
 
-`ios/` wraps the game in a small Swift app (project made by XcodeGen from `ios/project.yml`).
-Every push runs an unsigned check build. Release builds attach a signed
-`MerryBlasters-<version>-ios.ipa` once these repository secrets exist
-(Settings > Secrets and variables > Actions):
+`ios/` wraps the game in a small Swift app (XcodeGen spec in `ios/project.yml`). Every push runs
+unsigned check builds for iPhone and Mac. Release builds sign with your Apple Developer account once
+these repository secrets exist. Without them, Mac apps are ad-hoc signed and no iPhone file is made.
 
-| Secret | What it is |
-| --- | --- |
-| `IOS_TEAM_ID` | Your Apple Developer Team ID |
-| `IOS_CERT_P12_BASE64` | Apple Distribution certificate exported as .p12, then base64 |
-| `IOS_CERT_PASSWORD` | The password you gave that .p12 |
-| `IOS_PROFILE_BASE64` | Provisioning profile for `ai.gestura.merryblasters`, base64 |
+| Secret | Used for | What it is |
+| --- | --- | --- |
+| `APPLE_TEAM_ID` | iPhone | Team ID from developer.apple.com > Account > Membership details |
+| `IOS_CERT_P12_BASE64` | iPhone | **Apple Distribution** certificate exported as .p12, base64 |
+| `IOS_CERT_PASSWORD` | iPhone | Password you gave that .p12 |
+| `IOS_PROFILE_BASE64` | iPhone | Provisioning profile for `ai.gestura.merryblasters`, base64 |
+| `MAC_CERT_P12_BASE64` | Mac | **Developer ID Application** certificate exported as .p12, base64 |
+| `MAC_CERT_PASSWORD` | Mac | Password you gave that .p12 |
+| `ASC_KEY_ID` | Mac notarizing | App Store Connect API key ID |
+| `ASC_ISSUER_ID` | Mac notarizing | App Store Connect issuer ID |
+| `ASC_KEY_P8_BASE64` | Mac notarizing | The downloaded AuthKey_XXXX.p8, base64 |
 
-Make the base64 values on a Mac with `base64 -i file.p12 | pbcopy`.
+Steps on your Mac:
 
-The repository variable `IOS_EXPORT_METHOD` picks how it is signed: `release-testing` (Ad Hoc, the
-default; installs only on iPhones registered in your developer account) or `app-store-connect`
-(for TestFlight or the App Store; the profile has to be the matching kind).
+1. **Certificates:** Xcode > Settings > Accounts > your team > Manage Certificates > `+` >
+   *Apple Distribution*, then `+` > *Developer ID Application*. In Keychain Access, right-click
+   each one under My Certificates > Export as .p12 with a password.
+2. **App ID and profile:** developer.apple.com > Certificates, IDs & Profiles > Identifiers > `+`
+   App ID `ai.gestura.merryblasters`. Then Profiles > `+` > *App Store Connect* (for TestFlight) or
+   *Ad Hoc* (registered iPhones only), pick that App ID and the Apple Distribution certificate,
+   and download it.
+3. **API key (for notarizing Mac apps):** App Store Connect > Users and Access > Integrations >
+   App Store Connect API > `+`, access *Developer*. Download the .p8 (only offered once) and note the
+   Key ID and Issuer ID.
+4. **Secrets:** from the folder with those files, with the GitHub CLI signed in:
+
+```
+R=webbrandon/merry-blasters
+gh secret set APPLE_TEAM_ID -R $R            # paste your Team ID when asked
+base64 -i distribution.p12 | gh secret set IOS_CERT_P12_BASE64 -R $R
+gh secret set IOS_CERT_PASSWORD -R $R        # type the .p12 password when asked
+base64 -i MerryBlasters.mobileprovision | gh secret set IOS_PROFILE_BASE64 -R $R
+base64 -i developer-id.p12 | gh secret set MAC_CERT_P12_BASE64 -R $R
+gh secret set MAC_CERT_PASSWORD -R $R
+gh secret set ASC_KEY_ID -R $R
+gh secret set ASC_ISSUER_ID -R $R
+base64 -i AuthKey_XXXX.p8 | gh secret set ASC_KEY_P8_BASE64 -R $R
+gh variable set IOS_EXPORT_METHOD -R $R --body app-store-connect   # only if you made an App Store Connect profile
+```
+
+`IOS_EXPORT_METHOD` is `release-testing` (Ad Hoc) unless you set it.
 
 ## Versions and releases
 
@@ -80,7 +108,7 @@ On a phone you can skip git: after the version change is on main, open the repo'
 - `MerryBlasters-<version>-android.apk` (signed with the family key in `android/app`, so each APK installs over the last one)
 - `MerryBlasters-<version>-mac-arm64.zip` (Apple Silicon) and `-mac-x64.zip` (Intel), ad-hoc signed
 - `MerryBlasters-<version>-windows-x64.zip` (unzip and run `Merry Blasters.exe`)
-- `MerryBlasters-<version>-ios.ipa` (once the iOS signing secrets are set)
+- `MerryBlasters-<version>-ios.ipa` (once the iPhone signing secrets are set)
 
 The Mac and Windows apps aren't signed with a paid developer certificate, so the first launch needs
 right-click > Open on a Mac, or "More info > Run anyway" on Windows.
