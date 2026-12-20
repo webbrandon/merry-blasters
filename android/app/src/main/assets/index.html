@@ -31,20 +31,42 @@ footer{font:400 10px/1.6 "Press Start 2P",ui-monospace,monospace;color:#b9c0e8;t
 @media (pointer:coarse){footer{display:none}main{padding:6px 4px 4px;gap:4px}canvas{border-width:3px;box-shadow:0 0 0 2px var(--gold)}}
 @media (max-height:520px){header,footer{display:none}}
 .app header,.app footer{display:none}.app main{padding:4px}
-#pad{display:none;width:100%;max-width:520px;gap:10px;padding:2px 6px calc(4px + env(safe-area-inset-bottom));touch-action:none}
+#pad{display:none;position:relative;width:calc(100% - 8px);max-width:520px;align-items:center;justify-content:space-between;gap:12px;
+  margin:2px 4px calc(4px + env(safe-area-inset-bottom));padding:16px 22px 10px;background:#11163a;border:3px solid var(--red);border-radius:12px;
+  box-shadow:0 0 0 2px var(--gold),0 0 24px #3fae5a40;touch-action:none;-webkit-user-select:none;user-select:none}
 @media (pointer:coarse){#pad{display:flex}}
-#pad button{flex:1;height:clamp(64px,11vh,96px);border-radius:14px;font:400 13px/1.3 "Press Start 2P",ui-monospace,monospace;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
-#pad .b{flex:0 0 38%;background:#232c66;border:3px solid var(--gold);box-shadow:0 5px 0 #11163a}
-#pad .a{background:linear-gradient(#e2394a,#b11f32);border:3px solid var(--gold);box-shadow:0 5px 0 #6d0f1d}
-#pad button.down{transform:translateY(4px);box-shadow:none;filter:brightness(1.2)}
-#pad small{display:block;font-size:9px;opacity:.85;margin-top:4px}
+/* a little string of lights along the top of the control deck */
+#pad::before{content:"";position:absolute;left:10px;right:10px;top:5px;height:6px;
+  background:radial-gradient(circle,#ee4b55 0 2px,transparent 2.5px) 0 0/40px 6px repeat-x,radial-gradient(circle,#ffd24a 0 2px,transparent 2.5px) 10px 0/40px 6px repeat-x,
+  radial-gradient(circle,#63d86a 0 2px,transparent 2.5px) 20px 0/40px 6px repeat-x,radial-gradient(circle,#7cc4ff 0 2px,transparent 2.5px) 30px 0/40px 6px repeat-x;
+  border-top:1px solid #2f9a45;animation:twinkle 1.6s steps(2) infinite}
+@keyframes twinkle{50%{filter:brightness(.55)}}
+#pad .ctl{display:flex;flex-direction:column;align-items:center;gap:6px}
+#pad .mid{flex:1;text-align:center;font:400 8px/1.8 "Press Start 2P",ui-monospace,monospace;color:#5a6299}
+#pad .lab{font:400 9px/1 "Press Start 2P",ui-monospace,monospace;color:var(--gold);text-shadow:1px 1px 0 #a3202e;white-space:nowrap}
+#pad .lab b{color:#f6f4ee;font-weight:400;margin-left:6px}
+#pad button{position:relative;border-radius:50%;padding:0;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;
+  border:4px solid var(--gold);transition:transform .05s}
+#pad button svg{width:46%;height:46%;shape-rendering:crispEdges;pointer-events:none}
+#pad .a{width:clamp(70px,19vw,92px);height:clamp(70px,19vw,92px);
+  background:radial-gradient(circle at 35% 30%,#ff9ca2 0,#e2394a 38%,#a3202e 75%,#6d0f1d 100%);
+  box-shadow:0 6px 0 #5a0d18,0 8px 14px rgba(0,0,0,.45),inset 0 -6px 10px rgba(0,0,0,.3),0 0 18px rgba(238,75,85,.5)}
+#pad .b{width:clamp(58px,15vw,74px);height:clamp(58px,15vw,74px);
+  background:radial-gradient(circle at 35% 30%,#fff3b0 0,#ffd24a 40%,#d9a72a 75%,#8a5a10 100%);
+  box-shadow:0 5px 0 #6b4a0c,0 7px 12px rgba(0,0,0,.45),inset 0 -5px 8px rgba(0,0,0,.25),0 0 14px rgba(255,210,74,.45);border-color:#f6f4ee}
+#pad .b.empty{filter:grayscale(.85) brightness(.7)}
+#pad button.down{transform:translateY(5px);box-shadow:0 1px 0 #3a0810,inset 0 4px 10px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
 <main>
   <header><h1>Merry Blasters</h1><div><button id="snd" type="button">Sound on</button><button id="full" type="button">Full screen</button></div></header>
   <div id="stage"><canvas id="c" tabindex="0" aria-label="Merry Blasters game"></canvas></div>
-  <div id="pad" aria-label="Fire buttons"><button class="b" type="button" data-k="b">BELL<small>jingle bomb</small></button><button class="a" type="button" data-k="a">FIRE<small>snowballs</small></button></div>
+  <div id="pad" aria-label="Fire buttons">
+    <div class="ctl"><button class="b" type="button" data-k="b" aria-label="Throw a jingle bell"><svg viewBox="0 0 7 8" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#1a1426"/><rect x="2" y="1" width="3" height="1" fill="#6b4a0c"/><rect x="1" y="2" width="5" height="3" fill="#6b4a0c"/><rect x="2" y="3" width="1" height="1" fill="#fff3b0"/><rect x="0" y="5" width="7" height="2" fill="#6b4a0c"/><rect x="3" y="7" width="1" height="1" fill="#1a1426"/></svg></button><span class="lab">BELL<b id="bellN">3</b></span></div>
+    <div class="mid">TILT OR DRAG<br>TO FLY</div>
+    <div class="ctl"><button class="a" type="button" data-k="a" aria-label="Fire snowballs"><svg viewBox="0 0 7 7" aria-hidden="true"><rect x="2" y="0" width="3" height="1" fill="#f6f4ee"/><rect x="1" y="1" width="5" height="1" fill="#f6f4ee"/><rect x="0" y="2" width="7" height="3" fill="#f6f4ee"/><rect x="1" y="5" width="5" height="1" fill="#c9d1f2"/><rect x="2" y="6" width="3" height="1" fill="#c9d1f2"/><rect x="1" y="2" width="1" height="1" fill="#ffffff"/><rect x="2" y="1" width="1" height="1" fill="#ffffff"/><rect x="5" y="4" width="1" height="1" fill="#7cc4ff"/></svg></button><span class="lab">FIRE</span></div>
+  </div>
   <footer>Arrows move · Space fires snowballs · X throws a jingle bell · P pauses · M sound · gamepads work too</footer>
 </main>
 <script>
@@ -403,7 +425,10 @@ for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault())}
 // tells the Android app when a game is being played, so the volume keys fire only then
-let wasPlaying=null;function tellNative(){const p=state==='play';if(p!==wasPlaying){wasPlaying=p;try{window.MBNative&&MBNative.setPlaying(p)}catch(e){}}}
+let lastBells=-1;const bellN=document.getElementById('bellN'),bellBtn=document.querySelector('#pad .b');
+let lastTilt=null;const padMid=document.querySelector('#pad .mid');
+function padInfo(){if(tilt!==lastTilt){lastTilt=tilt;padMid.innerHTML=tilt?'TILT OR DRAG<br>TO FLY':'DRAG ON THE<br>GAME TO FLY'}const n=G&&(state==='play'||state==='pause')?G.bells:-1;if(n!==lastBells){lastBells=n;bellN.textContent=n<0?'':n;bellBtn.classList.toggle('empty',n===0)}}
+let wasPlaying=null;function tellNative(){padInfo();const p=state==='play';if(p!==wasPlaying){wasPlaying=p;try{window.MBNative&&MBNative.setPlaying(p)}catch(e){}}}
 let btn={},prev={};
 const KEYS={left:['arrowleft','a'],right:['arrowright','d'],up:['arrowup','w'],down:['arrowdown','s'],fire:[' ','z','j'],fire2:['x','k','c','shift'],start:['enter']};
 addEventListener('keydown',e=>{
