@@ -2,7 +2,7 @@
   "name": "Merry Blasters",
   "short_name": "Merry Blasters",
   "description": "A holiday space shooter from The Clark 5",
-  "start_url": "./index.html",
+  "start_url": "./play.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

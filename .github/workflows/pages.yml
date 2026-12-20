@@ -22,7 +22,9 @@ jobs:
       - name: Build the site
         run: |
           mkdir _site
-          cp web/index.html web/gift.html web/qrcode.js web/sw.js web/manifest.webmanifest web/*.png _site/
+          cp web/invite.html _site/index.html     # the holiday invite with downloads
+          cp web/index.html _site/play.html       # the game itself
+          cp web/gift.html web/qrcode.js web/sw.js web/manifest.webmanifest web/*.png _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

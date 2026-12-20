@@ -48,7 +48,7 @@ button.alt{background:#232c66;border-color:#5a6299}
 <body>
 <main>
   <h1>Merry Blasters gift cards</h1>
-  <p class="lead">Type the names of the people you're giving the game to. Each one gets a card with a QR code. Scanning it opens the game on a wrapped present with their name on the tag.</p>
+  <p class="lead">Type the names of the people you're giving the game to. Each one gets a card with a QR code. Scanning it opens a holiday invite with their name, a Play button and downloads for Android, Mac and Windows.</p>
   <div class="panel">
     <label for="names">Names, one per line</label>
     <textarea id="names" placeholder="Grandma&#10;Uncle Joe&#10;The Smiths"></textarea>
@@ -65,7 +65,7 @@ button.alt{background:#232c66;border-color:#5a6299}
 <script>
 (function(){
 const FROM='The Clark 5';
-const game=new URL('index.html',location.href);
+const game=new URL('./',location.href); // the invite page, which links to the game and the downloads
 const LIGHTS=['#ee4b55','#ffd24a','#63d86a','#7cc4ff','#ff9fb0'];
 const $=id=>document.getElementById(id);
 const clean=n=>n.trim().replace(/\s+/g,' ').slice(0,16);
@@ -102,7 +102,7 @@ function make(){
       ${note?`<div class="note">${esc(note)}</div>`:''}
       <div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div>
       <div class="scan">SCAN TO UNWRAP</div>
-      <div class="small">Plays right in your phone's browser. On iPhone, tap Share, then Add to Home Screen to keep it.</div>
+      <div class="small">Play it right away, or download it for Android, Mac or Windows. On iPhone, add it to your Home Screen.</div>
     </div>
     <div class="link">${esc(url)}</div>
     <div class="row"><button class="alt copy">Copy link</button>${navigator.share?'<button class="alt share">Share</button>':''}</div>`;

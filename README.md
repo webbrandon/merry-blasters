@@ -37,13 +37,14 @@ fire). The way you hold the phone when a game starts counts as level. The settin
 
 ## Gift site and cards
 
-The **Gift site** workflow publishes `web/` to GitHub Pages on every push to main:
+The **Gift site** workflow publishes to GitHub Pages on every push to main:
 
-- `https://webbrandon.github.io/merry-blasters/?to=Grandma` opens the game on a wrapped present with
-  that name on the tag. The name is remembered, so it stays when someone adds the game to their
-  home screen (it works offline after that).
-- `https://webbrandon.github.io/merry-blasters/gift.html` makes a printable card for each name, with
-  a QR code to their link, plus Copy link and Share buttons.
+- `https://webbrandon.github.io/merry-blasters/` is the holiday invite: full-page art, a Play button
+  and download buttons for Android, Mac and Windows. The buttons find the newest release that has each
+  file, so they keep working as new versions come out. iPhone and iPad players use Play, then
+  Share > Add to Home Screen.
+- Add `?to=Grandma` for a personal invite. The name carries into the game's gift tag.
+- `play.html` is the game itself; `gift.html` makes a printable QR card for each name.
 
 One-time setup: in the repo's Settings > Pages, set Source to **GitHub Actions**.
 

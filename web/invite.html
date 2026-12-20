@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Merry Blasters · a present from The Clark 5</title>
+<meta name="description" content="A holiday arcade game, made with love by The Clark 5. Play it now or download it for Android, Mac or Windows.">
+<meta name="theme-color" content="#0b0f2e">
+<meta property="og:title" content="Merry Blasters · a present from The Clark 5">
+<meta property="og:description" content="We made you a little holiday arcade game. Tap to unwrap it.">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f6f4ee;--muted:#c8cdf0;--red:#c8283a;--red2:#ee4b55;--gold:#ffd24a;--green:#2f9a45;--green2:#63d86a;--night:#0b0f2e}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink)}
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
+.px{font-family:'Press Start 2P',ui-monospace,monospace}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));display:grid;gap:22px;justify-items:center;text-align:center}
+.logo{margin:0;line-height:1.05}
+.logo span{display:block;font-size:clamp(34px,11vw,60px);letter-spacing:2px}
+.logo .a{color:var(--red2);text-shadow:0 4px 0 #7a1020,3px 3px 0 var(--gold),-3px -1px 0 var(--gold),0 0 24px rgba(238,75,85,.5)}
+.logo .b{color:var(--green2);margin-top:8px;text-shadow:0 4px 0 #144a26,3px 3px 0 #1f5a35,-2px -1px 0 #e9ecff,0 0 24px rgba(99,216,106,.45)}
+.ribbon{position:relative;display:inline-block;background:var(--red);color:var(--gold);padding:11px 22px 10px;font-size:13px;border-top:2px solid var(--red2);border-bottom:3px solid #8a1626;text-shadow:2px 2px 0 #5a0d18;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:8px;width:22px;height:100%;background:#8a1626;z-index:-1}
+.ribbon::before{left:-16px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
+.ribbon::after{right:-16px;clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+.hello{font-size:clamp(13px,3.8vw,17px);color:var(--gold);text-shadow:2px 2px 0 #a3202e;margin:4px 0 0;line-height:1.6}
+.intro{max-width:460px;margin:0;color:var(--ink);font-size:17px;background:rgba(11,15,46,.62);border-radius:8px;padding:12px 16px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:var(--ink);font-family:'Press Start 2P',monospace;border-radius:6px;cursor:pointer}
+.play{font-size:18px;padding:20px 30px;background:linear-gradient(#e2394a,#b11f32);border:3px solid var(--gold);box-shadow:0 6px 0 #6d0f1d,0 0 0 4px rgba(255,210,74,.25),0 10px 30px rgba(238,75,85,.45);animation:bob 2.2s ease-in-out infinite}
+.play:active{transform:translateY(4px);box-shadow:0 2px 0 #6d0f1d}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.tag{width:100%;background:rgba(255,250,240,.96);color:#1b1f3a;border-radius:8px;padding:22px 18px 18px;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.45);border:3px solid var(--green)}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 3px var(--gold)}
+.tag h2{font:13px/1.5 'Press Start 2P',monospace;color:#a3202e;margin:16px 0 4px}
+.tag .sub{margin:0 0 14px;color:#4a5080;font-size:14px}
+.dl{display:grid;gap:10px}
+.dl a,.dl .row{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;color:#1b1f3a;background:#fff;border:2px solid #d9dcf0;border-radius:8px;padding:12px 14px}
+.dl a:hover{border-color:var(--green)}
+.dl .mine{border-color:var(--gold);background:#fff8dc;box-shadow:0 0 0 3px rgba(255,210,74,.35)}
+.dl .ico{font-size:26px;width:34px;text-align:center;flex:none}
+.dl b{display:block;font-size:16px}
+.dl small{color:#4a5080;font-size:13px}
+.dl .go{margin-left:auto;font:10px 'Press Start 2P',monospace;color:#fff;background:var(--green);border-radius:4px;padding:8px 9px;flex:none}
+details{margin-top:14px;text-align:left;font-size:14px;color:#33385e}
+summary{cursor:pointer;font-weight:600}
+details li{margin:4px 0}
+.ver{font:9px 'Press Start 2P',monospace;color:#6a70a0;margin-top:12px}
+footer{font:10px/1.8 'Press Start 2P',monospace;color:var(--muted);text-shadow:0 2px 4px #000;margin-top:6px}
+footer a{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <h1 class="logo px"><span class="a">MERRY</span><span class="b">BLASTERS</span></h1>
+  <div class="ribbon px">FROM: THE CLARK 5</div>
+  <p class="hello px" id="hello">MERRY CHRISTMAS!</p>
+  <p class="intro">We made you a little holiday arcade game. Fly the rocket sleigh, dodge the coal and blast the gremlins out of the Christmas tree. Little Elf mode is gentle enough for the youngest players.</p>
+  <a class="btn play" id="play" href="play.html">&#9654; PLAY NOW</a>
+  <section class="tag" aria-labelledby="dlh">
+    <h2 id="dlh">KEEP IT ON YOUR DEVICE</h2>
+    <p class="sub">Free, no account needed. Pick yours:</p>
+    <div class="dl" id="dl">
+      <a data-os="android" data-key="android" href="#"><span class="ico">&#129302;</span><span><b>Android</b><small>Phone or tablet app (.apk)</small></span><span class="go">GET</span></a>
+      <a data-os="ios" data-key="ios" href="play.html"><span class="ico">&#128241;</span><span><b>iPhone &amp; iPad</b><small>Open it in Safari, tap Share, then Add to Home Screen</small></span><span class="go">PLAY</span></a>
+      <a data-os="mac" data-key="mac-arm64" href="#"><span class="ico">&#128187;</span><span><b>Mac &middot; Apple Silicon</b><small>M1 and newer</small></span><span class="go">GET</span></a>
+      <a data-os="mac" data-key="mac-x64" href="#"><span class="ico">&#128187;</span><span><b>Mac &middot; Intel</b><small>Older Macs</small></span><span class="go">GET</span></a>
+      <a data-os="windows" data-key="windows" href="#"><span class="ico">&#129695;</span><span><b>Windows</b><small>Unzip, then run Merry Blasters.exe</small></span><span class="go">GET</span></a>
+    </div>
+    <details>
+      <summary>First time opening it?</summary>
+      <ul>
+        <li><b>Android:</b> your phone asks to allow installs from your browser. Allow it, then install.</li>
+        <li><b>Mac:</b> if macOS won't open it, go to System Settings &gt; Privacy &amp; Security and click Open Anyway.</li>
+        <li><b>Windows:</b> if a blue SmartScreen box appears, click More info, then Run anyway.</li>
+        <li><b>iPhone:</b> after Add to Home Screen it has its own icon and plays offline.</li>
+      </ul>
+    </details>
+    <div class="ver" id="ver"></div>
+  </section>
+  <footer>MADE WITH LOVE BY THE CLARK 5<br>HAPPY HOLIDAYS 2026</footer>
+</main>
+<script>
+(function(){
+const REPO='webbrandon/merry-blasters';
+const RELEASES='https://github.com/'+REPO+'/releases/latest';
+// ---- personal greeting from ?to=Name (kept for the game too)
+let to='';
+try{const q=new URLSearchParams(location.search).get('to');if(q){to=q.replace(/[^A-Za-z0-9 !'.,-]/g,'').trim().slice(0,16);localStorage.setItem('merryBlastersTo',to.toUpperCase())}}catch(e){}
+if(to){document.getElementById('hello').textContent='MERRY CHRISTMAS, '+to.toUpperCase()+'!';document.title='A present for '+to+' from The Clark 5';}
+const play='play.html'+(to?'?to='+encodeURIComponent(to):'');
+document.getElementById('play').href=play;document.querySelector('[data-key=ios]').href=play;
+// ---- highlight the visitor's own device and put it first
+const ua=navigator.userAgent;
+const os=/Android/i.test(ua)?'android':(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'ios':/Mac/.test(ua)?'mac':/Win/.test(ua)?'windows':'';
+const dl=document.getElementById('dl');
+if(os)[...dl.children].filter(a=>a.dataset.os===os).reverse().forEach(a=>{a.classList.add('mine');dl.prepend(a)});
+// ---- download links: newest release that has each file, so links never go stale
+const PAT={android:/android\.apk$/i,'mac-arm64':/mac-arm64\.zip$/i,'mac-x64':/mac-x64\.zip$/i,windows:/windows-x64\.zip$/i};
+for(const a of dl.querySelectorAll('a'))if(a.dataset.key!=='ios')a.href=RELEASES;
+function apply(rel){
+  let newest='';
+  for(const [k,re] of Object.entries(PAT)){
+    for(const r of rel){if(r.draft||r.prerelease)continue;const f=(r.assets||[]).find(x=>re.test(x.name));
+      if(f){const a=dl.querySelector('[data-key="'+k+'"]');a.href=f.browser_download_url;a.setAttribute('download','');if(!newest)newest=r.tag_name;break}}
+  }
+  if(newest)document.getElementById('ver').textContent='VERSION '+newest.replace(/^v/,'');
+}
+try{const c=JSON.parse(sessionStorage.getItem('mbRel')||'null');if(c&&Date.now()-c.t<6e5)apply(c.d);else throw 0}catch(_){
+  fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=10').then(r=>r.ok?r.json():[]).then(d=>{
+    const slim=d.map(r=>({tag_name:r.tag_name,draft:r.draft,prerelease:r.prerelease,assets:(r.assets||[]).map(a=>({name:a.name,browser_download_url:a.browser_download_url}))}));
+    try{sessionStorage.setItem('mbRel',JSON.stringify({t:Date.now(),d:slim}))}catch(e){}apply(slim)}).catch(()=>{});
+}
+
+// ---- full-page pixel-art night scene
+const PAL={g:'#63d86a',G:'#2f9a45',r:'#ee4b55',R:'#a3202e',w:'#f6f4ee',y:'#ffd24a',Y:'#e8951c',k:'#1a1426',s:'#f7c9a1',p:'#ff9fb0',b:'#7cc4ff',B:'#3a6fd8',o:'#ff8a2a',d:'#3b3b4d'};
+function mk(rows,flash){
+  const w=Math.max(...rows.map(r=>r.length)),h=rows.length,c=document.createElement('canvas');
+  c.width=w;c.height=h;const x=c.getContext('2d');
+  rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=flash?'#ffffff':PAL[ch];x.fillRect(i,j,1,1)}}));
+  return c;
+}
+const ART={
+  grum:[[
+    '....RR....','...gggg...','..gggggg..','.gwkggwkg.','.gggggggg.','.ggwwwwgg.','.gggggggg.','..g.gg.g..','.g..gg..g.'
+  ],[
+    '....RR....','...gggg...','..gggggg..','.gkwggkwg.','.gggggggg.','.gggwwggg.','.gggggggg.','..g.gg.g..','..g....g..'
+  ]],
+  cake:[[
+    '..w.ww.w..','.wwwwwwww.','.wrwwrwwr.','.rrrrrrrr.','.rkrrrrkr.','.rrrrrrrr.','.rr.kk.rr.','.rrrrrrrr.','..r....r..'
+  ],[
+    '..w.ww.w..','.wwwwwwww.','.rwwrwwrw.','.rrrrrrrr.','.rrkrrkrr.','.rrrrrrrr.','.rrrkkrrr.','.rrrrrrrr.','.r......r.'
+  ]],
+  pine:[[
+    '.....g.....','....ggg....','....gwg....','...ggggg...','...gwgwg...','..ggggggg..','..gwgggwg..','.ggggggggg.','.G..gRg..G.','....R.R....'
+  ],[
+    '.....g.....','....ggg....','....ggg....','...gwgwg...','...ggggg...','..gwgggwg..','..ggggggg..','.ggggggggg.','.G..gRg..G.','.....y.....'
+  ]],
+  ember:[[
+    '.....r.....','....rrr....','....rwr....','...rrrrr...','...rwrwr...','..rrrrrrr..','..rwrrrwr..','.rrrrrrrrr.','.R..ryr..R.','....y.y....'
+  ],[
+    '.....r.....','....rrr....','....rrr....','...rwrwr...','...rrrrr...','..rwrrrwr..','..rrrrrrr..','.rrrrrrrrr.','.R..ryr..R.','.....o.....'
+  ]],
+  orn:[['..yy...','..ww...','.YyyyY.','YyywyyY','YyyyyyY','YyyyyyY','.YyyyY.','..YYY..']],
+  cane:[['.wrw.','r...r','w...w','....r','....w','....r','....w','....r']],
+  star:[['....y....','...yyy...','yyyyyyyyy','.yywyyyy.','..yyyyy..','..yy.yy..','.yy...yy.']],
+  gift:[['..y..y..','...yy...','rrryyrrr','rrryyrrr','yyyyyyyy','rrryyrrr','rrryyrrr','rrryyrrr']],
+  hat:[['.....ww.','....rr..','...rrr..','..rrrrr.','.rrrrrr.','wwwwwwww']],
+  coal:[['.oo.','okko','okko','.oo.']],
+  santa:[['.....rrw.','...rrrr..','..rrrrrr.','.wwwwwwww','.ssksskss','.ssssssss','.wwsppsww','.wwwwwwww','..wwwwww.']],
+  ship:[[
+    '......w......','.....wrw.....','.....rbr.....','....rrbrr....','...rrrwrrr...','..rrrrrrrrr..','.ryrrrrrrryr.','yyyyyyyyyyyyy','.w.........w.','ww.........ww'
+  ]],
+  boss:[[
+    '.....w....w..w....w.....','.....r....r..r....r.....','....rrrrrrrrrrrrrrrr....','...rrrrrrrrrrrrrrrrrr...',
+    '..rrwwwrrrrrrrrrrwwwrr..','..rrwkwrrrrrrrrrrwkwrr..','.rrrwwwrrrrrrrrrrwwwrrr.','.rrrrrrrrrrrrrrrrrrrrrr.',
+    'rrrrrwrwrwrwrwrwrwrrrrrr','rrRRrwkwkwkwkwkwkwrRRrrr','.rRR.rrrrrrrrrrrrrr.RRr.','.rR....rrrrrrrrrr....Rr.','..R......RRRRRR......R..'
+  ],[
+    '....w.....w..w.....w....','....r.....r..r.....r....','....rrrrrrrrrrrrrrrr....','...rrrrrrrrrrrrrrrrrr...',
+    '..rrwwwrrrrrrrrrrwwwrr..','..rrwwkrrrrrrrrrrwwkrr..','.rrrwwwrrrrrrrrrrwwwrrr.','.rrrrrrrrrrrrrrrrrrrrrr.',
+    'rrrrrrwrwrwrwrwrwrwrrrrr','rRRrrrwkwkwkwkwkwkwrrRRr','RRr..rrrrrrrrrrrrrr..rRR','R.......rrrrrrrrrr.....R','........RRRRRRRR........'
+  ]]
+};
+const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+let W=200,H=400,PXS=4,frame=0,seed=7;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const LIGHTS=['#ee4b55','#ffd24a','#63d86a','#7cc4ff','#ff9fb0'];
+const SPR={};for(const k of ['ship','grum','cake','star','gift'])SPR[k]=ART[k].map(f=>mk(f));
+let stars=[],flakes=[],trees=[],hills=[],trail=[];
+function build(){
+  const vw=innerWidth,vh=innerHeight;
+  PXS=vw<520?3:vw<1100?4:5;W=Math.ceil(vw/PXS);H=Math.ceil(vh/PXS);
+  cv.width=W;cv.height=H;seed=11;
+  stars=Array.from({length:Math.round(W*H/90)},()=>({x:rnd()*W|0,y:rnd()*H*.6|0,p:rnd()*200|0,b:rnd()<.08}));
+  flakes=Array.from({length:Math.round(W*H/160)},()=>({x:rnd()*W,y:rnd()*H,v:.12+rnd()*.35,s:rnd()<.2?2:1,ph:rnd()*6}));
+  const hz=H*.72;
+  hills=[0,1,2].map(i=>({base:hz+i*H*.07,a:[6+rnd()*6,4+rnd()*4,2+rnd()*2],f:[.011+rnd()*.006,.027+rnd()*.01,.06+rnd()*.02],o:[rnd()*9,rnd()*9,rnd()*9]}));
+  trees=[];for(let i=0;i<Math.round(W/9);i++){const x=rnd()*W|0,layer=rnd()<.5?1:2;trees.push({x,layer,h:(layer===1?9:14)+rnd()*7|0})}
+  trees.sort((a,b)=>a.layer-b.layer);
+}
+const hillY=(h,x)=>h.base-h.a[0]*Math.sin(x*h.f[0]+h.o[0])-h.a[1]*Math.sin(x*h.f[1]+h.o[1])-h.a[2]*Math.sin(x*h.f[2]+h.o[2]);
+function px(x,y,c){ctx.fillStyle=c;ctx.fillRect(x|0,y|0,1,1)}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w|0,h|0)}
+function sky(){
+  const bands=['#070a24','#0b0f2e','#10164a','#161e5c','#1f2a6e','#2c3479','#3b3f82'];
+  const bh=H*.78/bands.length;
+  for(let i=0;i<bands.length;i++){rect(0,i*bh,W,bh+1,bands[i]);
+    if(i<bands.length-1){ctx.fillStyle=bands[i+1];for(let y=0;y<3;y++)for(let x=(y%2);x<W;x+=2)ctx.fillRect(x,(i+1)*bh-3+y,1,1)}}
+  rect(0,bh*bands.length,W,H,bands[bands.length-1]);
+  // aurora ribbons
+  for(let k=0;k<3;k++){const c=['rgba(99,216,106,','rgba(80,210,200,','rgba(124,196,255,'][k];
+    for(let x=0;x<W;x++){const y=H*(.14+k*.05)+Math.sin(x*.035+frame*.004+k*2)*H*.04+Math.sin(x*.011-frame*.002)*H*.03;
+      const hgt=8+6*Math.sin(x*.05+frame*.006+k);
+      for(let j=0;j<hgt;j++){ctx.fillStyle=c+(.10*(1-j/hgt))+')';ctx.fillRect(x,y+j,1,1)}}}
+  for(const s of stars){const t=(frame+s.p)%200,on=t<150;const c=on?(t<40?'#ffffff':'#c8cdf0'):'#5a6299';
+    px(s.x,s.y,c);if(s.b&&on){ctx.globalAlpha=.6;px(s.x-1,s.y,c);px(s.x+1,s.y,c);px(s.x,s.y-1,c);px(s.x,s.y+1,c);ctx.globalAlpha=1}}
+  // moon with glow
+  const mx=W*.82|0,my=H*.12|0,mr=Math.max(7,W*.045|0);
+  for(let r=mr*3;r>mr;r-=2){ctx.fillStyle='rgba(255,240,200,'+(0.035)+')';ctx.beginPath();ctx.arc(mx,my,r,0,7);ctx.fill()}
+  for(let y=-mr;y<=mr;y++)for(let x=-mr;x<=mr;x++){if(x*x+y*y<=mr*mr){const cut=(x+mr*.45)*(x+mr*.45)+(y-mr*.25)*(y-mr*.25)<=mr*mr*.7;if(!cut)px(mx+x,my+y,(x+y)%5===0?'#f3e6b8':'#fff6d6')}}
+}
+function land(){
+  hills.forEach((h,i)=>{const col=['#2c3a7a','#c9d1f2','#eef1ff'][i],shade=['#243170','#aeb7e3','#d7dcf6'][i];
+    for(let x=0;x<W;x++){const y=hillY(h,x)|0;rect(x,y,1,H-y,col);if((x+i)%3===0)px(x,y+1,shade)}
+    if(i===0)trees.filter(t=>t.layer===1).forEach(t=>pine(t.x,hillY(hills[1],t.x)+2,t.h,'#1b4a35',false));
+    if(i===1){trees.filter(t=>t.layer===2).forEach(t=>pine(t.x,hillY(hills[1],t.x)+3,t.h,'#1f5a35',true));house()}
+  });
+  // sparkles in the front snow
+  for(let i=0;i<W/6;i++){const x=(i*37+frame*0)%W,y=hillY(hills[2],x)+3+((i*13)%Math.max(4,(H-hillY(hills[2],x))*.8));if(((frame>>3)+i)%23===0)px(x,y,'#ffffff')}
+}
+function pine(x,yb,h,col,snow){
+  for(let r=0;r<h;r++){const w=1+Math.floor(r*.6)*2;rect(x-(w>>1),yb-h+r,w,1,col);if(snow&&r%4===0)rect(x-(w>>1),yb-h+r,w,1,'#e9ecff')}
+  rect(x,yb,1,2,'#3a2416');
+}
+function house(){
+  const x=W*.66|0,yb=hillY(hills[1],x)+4|0,w=30,h=18;
+  // decorated tree next to the house
+  const tx=x-14,th=30;
+  for(let r=0;r<th;r++){const ww=1+Math.floor(r*.62)*2;rect(tx-(ww>>1),yb-th+r,ww,1,r%5===0?'#2f9a45':'#1f6a3b')}
+  for(let r=4;r<th;r+=3){const ww=Math.floor(r*.62);const lx=tx-ww+((r*5+(frame>>5))%Math.max(1,ww*2));px(lx,yb-th+r,LIGHTS[(r+(frame>>4))%5])}
+  const sb=(frame>>4)%2;px(tx,yb-th-2,'#ffd24a');px(tx-1,yb-th-1,sb?'#ffd24a':'#fff6d6');px(tx+1,yb-th-1,sb?'#ffd24a':'#fff6d6');px(tx,yb-th-1,'#fff6d6');
+  rect(tx-1,yb,3,2,'#3a2416');
+  ctx.drawImage(SPR.gift[0],tx+5,yb-6);
+  // cottage
+  rect(x,yb-h,w,h,'#7a3b2a');for(let yy=yb-h+2;yy<yb;yy+=3)rect(x,yy,w,1,'#6a3122');
+  for(let r=0;r<12;r++){rect(x-3+r,yb-h-r+1,w+6-r*2,1,r<2?'#e9ecff':'#5a2a20')}
+  for(let r=0;r<12;r++){rect(x-3+r,yb-h-r,2,1,'#eef1ff');rect(x+w+1-r,yb-h-r,2,1,'#eef1ff')}
+  rect(x+w-8,yb-h-12,4,8,'#4a2a22');rect(x+w-9,yb-h-13,6,2,'#e9ecff');
+  for(let i=0;i<5;i++){const t=(frame*.25+i*12)%60;ctx.globalAlpha=Math.max(0,.5-t/120);rect(x+w-7+Math.sin((t+i)*.12)*3,yb-h-14-t*.5,2+(t>30),2,'#c8cdf0');ctx.globalAlpha=1}
+  const glow=(frame>>6)%7?'#ffd24a':'#ffe58a';
+  rect(x+4,yb-h+5,7,6,glow);rect(x+7,yb-h+5,1,6,'#7a3b2a');rect(x+4,yb-h+8,7,1,'#7a3b2a');
+  rect(x+w-11,yb-h+5,7,6,glow);rect(x+w-8,yb-h+5,1,6,'#7a3b2a');rect(x+w-11,yb-h+8,7,1,'#7a3b2a');
+  rect(x+13,yb-9,5,9,'#3a2416');px(x+16,yb-5,'#ffd24a');
+  ctx.globalAlpha=.25;rect(x+2,yb,11,3,'#ffd24a');rect(x+w-13,yb,11,3,'#ffd24a');ctx.globalAlpha=1;
+  for(let i=0;i<w;i+=3)px(x+i,yb-h-1,LIGHTS[(i/3+(frame>>4))%5|0]);
+}
+function sleigh(){
+  const period=900,t=frame%period;if(t>420)return;
+  const x=-20+t*(W+40)/420,y=H*.3+Math.sin(t*.03)*H*.05;
+  if(frame%2===0)trail.push({x:x-5,y:y+2,l:60,c:LIGHTS[(frame>>1)%5]});
+  ctx.save();ctx.translate(x|0,y|0);ctx.rotate(Math.PI/2);ctx.drawImage(SPR.ship[0],-6,-5);ctx.restore();
+  const f=(frame>>4)%2;ctx.drawImage(SPR.grum[f%SPR.grum.length],(x-34)|0,(y-4+Math.sin(t*.05)*4)|0);ctx.drawImage(SPR.cake[f%SPR.cake.length],(x-52)|0,(y+3+Math.sin(t*.04+1)*4)|0);
+}
+function particles(){
+  for(const p of trail){p.l--;p.y+=.08;if(p.l>0&&(p.l>20||p.l%2))px(p.x,p.y,p.c)}
+  trail=trail.filter(p=>p.l>0);
+  for(const f of flakes){f.y+=f.v;f.x+=Math.sin(frame*.01+f.ph)*.18;if(f.y>H){f.y=-2;f.x=Math.random()*W}rect(f.x,f.y,f.s,f.s,'#e9ecff')}
+}
+function garland(){
+  const loops=Math.max(3,Math.round(W/60)),lw=W/loops,yy=x=>1+Math.round(Math.sin((x%lw)/lw*Math.PI)*6);
+  for(let x=0;x<W;x++)px(x,yy(x),'#2f9a45');
+  let i=0;for(let x=5;x<W;x+=11,i++){const y=yy(x)+1,c=LIGHTS[i%5],on=((frame>>4)+i)%5!==0;
+    if(on){ctx.globalAlpha=.25;rect(x-3,y-1,7,8,c);ctx.globalAlpha=1}
+    rect(x-1,y,3,1,'#1f5a35');rect(x-1,y+1,3,3,on?c:'#3a3f6a');px(x,y+4,on?c:'#3a3f6a');if(on)px(x-1,y+1,'#ffffff')}
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){frame++;sky();sleigh();land();particles();garland();if(!still)requestAnimationFrame(draw)}
+build();addEventListener('resize',()=>{build();if(still)draw()});
+draw();
+})();
+</script>
+</body>
+</html>
