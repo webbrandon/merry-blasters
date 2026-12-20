@@ -66,7 +66,9 @@ The **Gift site** workflow publishes to GitHub Pages on every push to main:
   file, so they keep working as new versions come out. iPhone and iPad players use Play, then
   Share > Add to Home Screen.
 - Add `?to=Grandma` for a personal invite. The name carries into the game's gift tag.
-- `play.html` is the game itself; `gift.html` makes a printable QR card for each name.
+- `play.html` is the game itself; `gift.html` makes a holiday card for each name, with a QR code to
+  their invite, and downloads them as a PDF in 5×7 in, 4×6 in, A6, or four to a Letter or A4 sheet with cut lines.
+  The PDF and QR drawing use jsPDF and qrcode-generator (both MIT), kept in `web/`.
 
 One-time setup: in the repo's Settings > Pages, set Source to **GitHub Actions**.
 

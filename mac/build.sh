@@ -74,10 +74,10 @@ echo "| App | Signed by | Notarized | Gatekeeper |" >> "$SUMMARY"
 echo "| --- | --- | --- | --- |" >> "$SUMMARY"
 for a in arm64 x64; do
   app="dist/Merry Blasters-darwin-$a/Merry Blasters.app"
-  AUTH=$(codesign -dv --verbose=4 "$app" 2>&1 | sed -n 's/^Authority=//p' | head -1)
+  AUTH=$(codesign -dv --verbose=4 "$app" 2>&1 | sed -n 's/^Authority=//p' | head -1 || true)
   STAPLE=no; xcrun stapler validate "$app" >/dev/null 2>&1 && STAPLE=yes
-  GK=$(spctl -a -t exec -vv "$app" 2>&1 | tr '\n' ' ' | sed 's/.*: //'); GK=${GK:-unknown}
-  echo "| $a | ${AUTH:-ad-hoc} | $STAPLE | $GK |" >> "$SUMMARY"
+  GK=$( (spctl -a -t exec -vv "$app" 2>&1 || true) | head -2 | tr '\n' ' ' | sed 's/.*: //'); GK=${GK:-unknown}
+  echo "| $a | ${AUTH:-ad-hoc} | $STAPLE | $GK |" | tee -a "$SUMMARY"
   if [ ${#SIGN[@]} -gt 0 ]; then
     case "$AUTH" in "Developer ID Application:"*) ;; *) echo "::error::$a is not signed with Developer ID ($AUTH)"; exit 1;; esac
     codesign -dv --verbose=4 "$app" 2>&1 | grep -q 'flags=.*runtime' || { echo "::error::$a is missing the hardened runtime"; exit 1; }

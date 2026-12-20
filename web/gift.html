@@ -5,116 +5,246 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Merry Blasters gift cards</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#11163a;--ink:#f6f4ee;--red:#c8283a;--gold:#ffd24a;--green:#2f9a45;--muted:#b9c0e8}
+:root{--bg:#0b0f2e;--ink:#f6f4ee;--red:#c8283a;--gold:#ffd24a;--green:#2f9a45;--muted:#c8cdf0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-h1,.px{font-family:'Press Start 2P',monospace}
-main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:20px;color:var(--gold);text-shadow:2px 2px 0 #a3202e;margin:0 0 6px}
-.lead{color:var(--muted);margin:0 0 18px}
-.panel{background:#1a2150;border:2px solid #3fae5a;border-radius:6px;padding:16px;display:grid;gap:12px}
+body{margin:0;background:var(--bg) radial-gradient(circle at 20% 0,#1d2558 0,transparent 60%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 56px}
+h1{font:20px/1.4 'Press Start 2P',monospace;color:var(--gold);text-shadow:2px 2px 0 #a3202e;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:720px}
+.panel{background:#151b4a;border:3px solid var(--gold);outline:3px solid var(--red);border-radius:8px;padding:18px;display:grid;gap:12px}
 label{font-weight:600}
-textarea,input{width:100%;background:#0c1030;color:var(--ink);border:1px solid #5a6299;border-radius:4px;padding:8px;font:inherit}
+textarea,input,select{width:100%;background:#0c1030;color:var(--ink);border:1px solid #5a6299;border-radius:6px;padding:9px;font:inherit}
 textarea{min-height:110px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-button{font:12px 'Press Start 2P',monospace;background:var(--red);color:var(--ink);border:2px solid var(--gold);border-radius:4px;padding:10px 12px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:12px 'Press Start 2P',monospace;background:linear-gradient(#e2394a,#b11f32);color:var(--ink);border:2px solid var(--gold);border-radius:6px;padding:12px 14px;cursor:pointer}
 button.alt{background:#232c66;border-color:#5a6299}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:22px}
-.wrap{display:grid;gap:8px}
-.card{background:#fffaf0;color:#1b1f3a;border:6px solid var(--red);outline:3px solid var(--gold);outline-offset:-12px;border-radius:6px;padding:22px 18px 16px;text-align:center;position:relative;overflow:hidden;break-inside:avoid}
-.lights{position:absolute;left:0;right:0;top:4px;height:14px}
-.card h2{font:14px/1.4 'Press Start 2P',monospace;margin:12px 0 6px;color:#a3202e}
-.card .t{font:11px/1.7 'Press Start 2P',monospace;margin:6px 0}
-.card .to{color:#a3202e}.card .from{color:var(--green)}
-.card canvas.gift{image-rendering:pixelated;width:120px;height:84px;display:block;margin:6px auto}
-.card .qr{width:150px;height:150px;margin:8px auto 4px}
-.card .qr svg{width:100%;height:100%}
-.card .scan{font:10px 'Press Start 2P',monospace;color:#1b1f3a;margin:4px 0 8px}
-.card .note{font-style:italic;margin:4px 0 8px}
-.card .small{font-size:11px;color:#4a5080;line-height:1.4}
-.link{font-size:12px;color:var(--muted);word-break:break-all}
-@media print{
-  body{background:#fff}
-  main>*:not(.cards){display:none}
-  .cards{grid-template-columns:1fr 1fr;gap:12px;margin:0}
-  .wrap>*:not(.card){display:none}
-  .card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
+#status{margin:0;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;margin-top:24px}
+.wrap{display:grid;gap:8px;justify-items:center}
+.wrap img{width:100%;max-width:320px;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.link{font-size:12px;color:var(--muted);word-break:break-all;text-align:center}
 </style>
 </head>
 <body>
 <main>
   <h1>Merry Blasters gift cards</h1>
-  <p class="lead">Type the names of the people you're giving the game to. Each one gets a card with a QR code. Scanning it opens a holiday invite with their name, a Play button and downloads for Android, Mac and Windows.</p>
+  <p class="lead">Type the names of the people you're giving the game to. Each one gets a holiday card with a QR code. Scanning it opens their own invite with a Play button and downloads for Android, Mac and Windows.</p>
   <div class="panel">
     <label for="names">Names, one per line</label>
     <textarea id="names" placeholder="Grandma&#10;Uncle Joe&#10;The Smiths"></textarea>
     <label for="note">A short note for every card (optional)</label>
     <input id="note" maxlength="90" placeholder="Happy holidays! Can you beat our high score?">
+    <label for="size">Card size</label>
+    <select id="size">
+      <option value="5x7">5 × 7 in greeting card (one per page)</option>
+      <option value="4x6">4 × 6 in postcard (one per page)</option>
+      <option value="a6">A6, 105 × 148 mm (one per page)</option>
+      <option value="letter4">4 cards on a Letter sheet, with cut lines</option>
+      <option value="a44">4 cards on an A4 sheet, with cut lines</option>
+    </select>
     <div class="row">
-      <button id="make">Make cards</button>
-      <button id="print" class="alt">Print</button>
+      <button id="make" class="alt">Preview cards</button>
+      <button id="pdf">Download PDF</button>
+      <p id="status"></p>
     </div>
   </div>
   <div class="cards" id="cards"></div>
 </main>
 <script src="qrcode.js"></script>
+<script src="jspdf.umd.min.js"></script>
 <script>
 (function(){
-const FROM='The Clark 5';
+const FROM='THE CLARK 5';
 const game=new URL('./',location.href); // the invite page, which links to the game and the downloads
 const LIGHTS=['#ee4b55','#ffd24a','#63d86a','#7cc4ff','#ff9fb0'];
 const $=id=>document.getElementById(id);
 const clean=n=>n.trim().replace(/\s+/g,' ').slice(0,16);
 function link(name){const u=new URL(game);u.searchParams.set('to',name);return u.href}
-function present(cv){ // little pixel present, same style as the game's
-  const c=cv.getContext('2d');cv.width=60;cv.height=42;
-  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
-  r(8,16,44,26,'#a3202e');r(8,16,42,25,'#c8283a');
-  for(let y=20;y<40;y+=6)for(let x=12+((y/6)%2)*3;x<48;x+=6)r(x,y,1,1,'#f6f4ee');
-  r(27,16,6,26,'#ffd24a');r(8,26,44,5,'#ffd24a');
-  r(5,10,50,7,'#c8283a');r(5,10,50,1,'#ee4b55');r(27,10,6,7,'#ffd24a');
-  for(let i=0;i<7;i++){const w=Math.round(Math.sin((i+.5)/7*Math.PI)*8)+1;r(29-w,3+i,w,1,'#ffd24a');r(31,3+i,w,1,'#ffd24a')}
-  r(28,7,4,4,'#d9a72a');
+const PAL={g:'#63d86a',G:'#2f9a45',r:'#ee4b55',R:'#a3202e',w:'#f6f4ee',y:'#ffd24a',Y:'#e8951c',k:'#1a1426',s:'#f7c9a1',p:'#ff9fb0',b:'#7cc4ff',B:'#3a6fd8',o:'#ff8a2a',d:'#3b3b4d'};
+function mk(rows,flash){
+  const w=Math.max(...rows.map(r=>r.length)),h=rows.length,c=document.createElement('canvas');
+  c.width=w;c.height=h;const x=c.getContext('2d');
+  rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=flash?'#ffffff':PAL[ch];x.fillRect(i,j,1,1)}}));
+  return c;
 }
-function lights(el){ // string of bulbs across the top of the card
-  const n=14;let h='';for(let i=0;i<n;i++){const x=(i+.5)/n*100;h+=`<span style="position:absolute;left:${x}%;top:${i%2?5:2}px;width:7px;height:9px;border-radius:3px 3px 4px 4px;background:${LIGHTS[i%5]};box-shadow:0 0 6px ${LIGHTS[i%5]}"></span>`}
-  el.innerHTML=`<svg width="100%" height="10" preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0"><path d="M0 2 Q7 9 14 2 T28 2 T42 2 T56 2 T70 2 T84 2 T100 2" stroke="#2f9a45" fill="none" stroke-width="1"/></svg>`+h;
+const ART={
+  grum:[[
+    '....RR....','...gggg...','..gggggg..','.gwkggwkg.','.gggggggg.','.ggwwwwgg.','.gggggggg.','..g.gg.g..','.g..gg..g.'
+  ],[
+    '....RR....','...gggg...','..gggggg..','.gkwggkwg.','.gggggggg.','.gggwwggg.','.gggggggg.','..g.gg.g..','..g....g..'
+  ]],
+  cake:[[
+    '..w.ww.w..','.wwwwwwww.','.wrwwrwwr.','.rrrrrrrr.','.rkrrrrkr.','.rrrrrrrr.','.rr.kk.rr.','.rrrrrrrr.','..r....r..'
+  ],[
+    '..w.ww.w..','.wwwwwwww.','.rwwrwwrw.','.rrrrrrrr.','.rrkrrkrr.','.rrrrrrrr.','.rrrkkrrr.','.rrrrrrrr.','.r......r.'
+  ]],
+  pine:[[
+    '.....g.....','....ggg....','....gwg....','...ggggg...','...gwgwg...','..ggggggg..','..gwgggwg..','.ggggggggg.','.G..gRg..G.','....R.R....'
+  ],[
+    '.....g.....','....ggg....','....ggg....','...gwgwg...','...ggggg...','..gwgggwg..','..ggggggg..','.ggggggggg.','.G..gRg..G.','.....y.....'
+  ]],
+  ember:[[
+    '.....r.....','....rrr....','....rwr....','...rrrrr...','...rwrwr...','..rrrrrrr..','..rwrrrwr..','.rrrrrrrrr.','.R..ryr..R.','....y.y....'
+  ],[
+    '.....r.....','....rrr....','....rrr....','...rwrwr...','...rrrrr...','..rwrrrwr..','..rrrrrrr..','.rrrrrrrrr.','.R..ryr..R.','.....o.....'
+  ]],
+  orn:[['..yy...','..ww...','.YyyyY.','YyywyyY','YyyyyyY','YyyyyyY','.YyyyY.','..YYY..']],
+  cane:[['.wrw.','r...r','w...w','....r','....w','....r','....w','....r']],
+  star:[['....y....','...yyy...','yyyyyyyyy','.yywyyyy.','..yyyyy..','..yy.yy..','.yy...yy.']],
+  gift:[['..y..y..','...yy...','rrryyrrr','rrryyrrr','yyyyyyyy','rrryyrrr','rrryyrrr','rrryyrrr']],
+  hat:[['.....ww.','....rr..','...rrr..','..rrrrr.','.rrrrrr.','wwwwwwww']],
+  coal:[['.oo.','okko','okko','.oo.']],
+  nut:[[
+    '...kkkk...','...kkkk...','..yyyyyy..','...ssss...','...kssk...','...wwww...','..rrrrrr..','.yrryyrry.','..rrrrrr..','..BB..BB..','..kk..kk..'
+  ],[
+    '...kkkk...','...kkkk...','..yyyyyy..','...ssss...','...kssk...','...wkkw...','..rrrrrr..','.yrryyrry.','..rrrrrr..','..BB..BB..','.kk....kk.'
+  ]],
+  mimic:[[
+    '..y....y..','...y..y...','rrrryyrrrr','rrrryyrrrr','kwkwkwkwkw','rkkkkkkkkr','rrrryyrrrr','rrrryyrrrr','.r......r.'
+  ],[
+    '..y....y..','...y..y...','rrrryyrrrr','rrrryyrrrr','rrrryyrrrr','wkwkwkwkwk','rrrryyrrrr','rrrryyrrrr','r........r'
+  ]],
+  golem:[['.........kkkkkk.........','.........kkkkkk.........','........rrrrrrrr........','.......wwwwwwwwww.......','......wwkkwwwwkkww......','......wwkkwwwwkkww......','......wwwwwooowwww......','k.....wwwwwwwwwwww.....k','.k...wwwwwwwwwwwwww...k.','..kkwwwwbwwwwwwbwwwwkk..','....wwwwwwwkkwwwwwww....','....wwwwbwwwwwwbwwww....','.....wwwwwwwwwwwwww.....','......wwwwwwwwwwww......'],['........kkkkkk..........','........kkkkkk..........','........rrrrrrrr........','.......wwwwwwwwww.......','......wwkkwwwwkkww......','......wwkkwwwwkkww......','......wwwwwooowwww......','.k....wwwwwwwwwwww....k.','..k..wwwwwwwwwwwwww..k..','...kwwwwbwwwwwwbwwwwk...','....wwwwwwwkkwwwwwww....','....wwwwbwwwwwwbwwww....','.....wwwwwwwwwwwwww.....','......wwwwwwwwwwww......']],
+  baron:[['.......kkkkkkkkkk.......','.......kkkkkkkkkk.......','.......kkkrrrrkkk.......','.....kkkkkkkkkkkkkk.....','....dddddddddddddddd....','...ddddddddddddddddd....','...ddoyoddddddddoyodd...','..dddddddddddddddddddd..','..dddoooooooooooooodd...','..dddoyoyoyoyoyoyoddd...','...dddddddddddddddddd...','....dd.dd......dd.dd....','...dd...dd....dd...dd...'],['.......kkkkkkkkkk.......','.......kkkkkkkkkk.......','.......kkkrrrrkkk.......','.....kkkkkkkkkkkkkk.....','....dddddddddddddddd....','...ddddddddddddddddd....','...ddoooddddddddoooddd..','..dddddddddddddddddddd..','..dddoooooooooooooodd...','..dddoyyoyyoyyoyyoddd...','...dddddddddddddddddd...','....dd..dd....dd..dd....','....dd..dd....dd..dd....']],
+  bell:[['...k...','..yyy..','.yyyyy.','.ywyyy.','.yyyyy.','yyyyyyy','YYYYYYY','...Y...']],
+  elf:[['....w...','...gg...','..ggg...','.ggggg..','.sssss..','.skssk..','.ssrss..','.GGGGG..']],
+  santa:[['.....rrw.','...rrrr..','..rrrrrr.','.wwwwwwww','.ssksskss','.ssssssss','.wwsppsww','.wwwwwwww','..wwwwww.']],
+  ship:[[
+    '......w......','.....wrw.....','.....rbr.....','....rrbrr....','...rrrwrrr...','..rrrrrrrrr..','.ryrrrrrrryr.','yyyyyyyyyyyyy','.w.........w.','ww.........ww'
+  ]],
+  boss:[[
+    '.....w....w..w....w.....','.....r....r..r....r.....','....rrrrrrrrrrrrrrrr....','...rrrrrrrrrrrrrrrrrr...',
+    '..rrwwwrrrrrrrrrrwwwrr..','..rrwkwrrrrrrrrrrwkwrr..','.rrrwwwrrrrrrrrrrwwwrrr.','.rrrrrrrrrrrrrrrrrrrrrr.',
+    'rrrrrwrwrwrwrwrwrwrrrrrr','rrRRrwkwkwkwkwkwkwrRRrrr','.rRR.rrrrrrrrrrrrrr.RRr.','.rR....rrrrrrrrrr....Rr.','..R......RRRRRR......R..'
+  ],[
+    '....w.....w..w.....w....','....r.....r..r.....r....','....rrrrrrrrrrrrrrrr....','...rrrrrrrrrrrrrrrrrr...',
+    '..rrwwwrrrrrrrrrrwwwrr..','..rrwwkrrrrrrrrrrwwkrr..','.rrrwwwrrrrrrrrrrwwwrrr.','.rrrrrrrrrrrrrrrrrrrrrr.',
+    'rrrrrrwrwrwrwrwrwrwrrrrr','rRRrrrwkwkwkwkwkwkwrrRRr','RRr..rrrrrrrrrrrrrr..rRR','R.......rrrrrrrrrr.....R','........RRRRRRRR........'
+  ]]
+};
+const TREE=['    *    ','    G    ','   cFc   ','   GoG   ','  oTFTo  ','  cGoGc  ',' oFTGTFo ',' GEcGcEG ','FGoTFToGF'],TK={G:'grum',F:'cake',T:'pine',E:'ember',o:'orn',c:'cane','*':'star'};
+const SPR={};for(const k in ART)SPR[k]=ART[k].map(f=>mk(f));
+const SIZES={ // inches
+  '5x7':{page:[5,7],per:1},'4x6':{page:[4,6],per:1},'a6':{page:[4.134,5.827],per:1},
+  'letter4':{page:[8.5,11],per:4},'a44':{page:[8.268,11.693],per:4}};
+function cardSize(){const S=SIZES[$('size').value];return S.per===1?S.page:[(S.page[0]-.6)/2,(S.page[1]-.6)/2]}
+
+// ---- the pixel-art night scene, drawn small and scaled up crisp
+function scene(LW,LH,tagTop,seed){
+  const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;const c=cv.getContext('2d');
+  let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const bands=['#070a24','#0b0f2e','#10164a','#161e5c','#1f2a6e','#2c3479','#3b3f82'],bh=LH*.8/bands.length;
+  bands.forEach((col,i)=>{r(0,i*bh,LW,bh+1,col);if(i<bands.length-1){c.fillStyle=bands[i+1];for(let y=0;y<2;y++)for(let x=y%2;x<LW;x+=2)c.fillRect(x,Math.round((i+1)*bh)-2+y,1,1)}});
+  r(0,bh*bands.length,LW,LH,bands[bands.length-1]);
+  for(let x=0;x<LW;x++){const y=LH*.17+Math.sin(x*.06)*LH*.03+Math.sin(x*.017+2)*LH*.02;for(let j=0;j<7;j++){c.fillStyle='rgba(99,216,106,'+(.13*(1-j/7))+')';c.fillRect(x,Math.round(y+j),1,1)}}
+  for(let i=0;i<LW*LH/70;i++){const x=rnd()*LW|0,y=rnd()*tagTop|0,b=rnd();c.fillStyle=b<.15?'#ffffff':'#8f97c8';c.fillRect(x,y,1,1);
+    if(b<.04){c.globalAlpha=.6;c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3);c.globalAlpha=1}}
+  const mx=LW*.85|0,my=LH*.08|0,mr=Math.max(4,LW*.045|0);
+  for(let rr=mr*3;rr>mr;rr-=1){c.fillStyle='rgba(255,240,200,.03)';c.beginPath();c.arc(mx,my,rr,0,7);c.fill()}
+  for(let y=-mr;y<=mr;y++)for(let x=-mr;x<=mr;x++)if(x*x+y*y<=mr*mr&&!((x+mr*.45)**2+(y-mr*.25)**2<=mr*mr*.7))r(mx+x,my+y,1,1,'#fff6d6');
+  // the gremlins quietly forming a Christmas tree behind the title
+  const sx=Math.max(8,Math.min(11,Math.floor(LW*.7/9))),sy=Math.round(sx*.82),tx0=LW/2,ty0=LH*.05;
+  c.globalAlpha=.28;TREE.forEach((row,ri)=>[...row].forEach((ch,ci)=>{const k=TK[ch];if(!k)return;const im=SPR[k][0];c.drawImage(im,Math.round(tx0+(ci-4)*sx-im.width/2),Math.round(ty0+ri*sy))}));c.globalAlpha=1;
+  // sleigh with a sparkle trail
+  const sy2=tagTop*.62;for(let i=0;i<LW*.55;i+=2)r(LW*.08+i,sy2+Math.sin(i*.08)*2,1,1,LIGHTS[(i/2|0)%5]);
+  c.save();c.translate(Math.round(LW*.08+LW*.55+6),Math.round(sy2+Math.sin(LW*.55*.08)*2));c.rotate(Math.PI/2);c.drawImage(SPR.ship[0],-6,-5);c.restore();
+  // snowy hills and pines along the bottom of the scene
+  const hy=x=>tagTop-6-3*Math.sin(x*.05+1)-2*Math.sin(x*.13);
+  for(let x=0;x<LW;x++){const y=hy(x)|0;r(x,y-4,1,6,'#2c3a7a')}
+  const pine=(x,yb,h,col)=>{for(let k=0;k<h;k++){const w=1+Math.floor(k*.6)*2;r(x-(w>>1),yb-h+k,w,1,k%4===0?'#e9ecff':col)}r(x,yb,1,2,'#3a2416')};
+  [[LW*.06,12],[LW*.16,9],[LW*.88,13],[LW*.96,9],[LW*.78,8]].forEach(([x,h])=>pine(x|0,hy(x)|0,h,'#1f5a35'));
+  const tx=LW*.25|0,th=17,tb=hy(tx)|0;for(let k=0;k<th;k++){const w=1+Math.floor(k*.62)*2;r(tx-(w>>1),tb-th+k,w,1,'#1f6a3b')}
+  for(let k=3;k<th;k+=3){const w=Math.floor(k*.62);r(tx-w+(k*5)%Math.max(1,w*2),tb-th+k,1,1,LIGHTS[k%5])}r(tx,tb-th-1,1,1,'#ffd24a');
+  c.drawImage(SPR.gift[0],tx+4,tb-7);
+  for(let x=0;x<LW;x++){const y=hy(x)|0;r(x,y,1,LH-y,'#eef1ff');if(x%3===0)r(x,y+1,1,1,'#c9d1f2')}
+  return cv;
 }
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function make(){
-  const names=$('names').value.split('\n').map(clean).filter(Boolean);
-  const note=$('note').value.trim();
-  const out=$('cards');out.innerHTML='';
-  if(!names.length){out.innerHTML='<p class="lead">Add at least one name above.</p>';return}
-  for(const n of names){
-    const url=link(n);
-    const q=qrcode(0,'M');q.addData(url);q.make();
-    const wrap=document.createElement('div');wrap.className='wrap';
-    wrap.innerHTML=`<div class="card"><div class="lights"></div>
-      <h2>MERRY BLASTERS</h2>
-      <canvas class="gift"></canvas>
-      <div class="t to">TO: ${esc(n.toUpperCase())}</div>
-      <div class="t from">FROM: ${esc(FROM.toUpperCase())}</div>
-      ${note?`<div class="note">${esc(note)}</div>`:''}
-      <div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true})}</div>
-      <div class="scan">SCAN TO UNWRAP</div>
-      <div class="small">Play it right away, or download it for Android, Mac or Windows. On iPhone, add it to your Home Screen.</div>
-    </div>
-    <div class="link">${esc(url)}</div>
-    <div class="row"><button class="alt copy">Copy link</button>${navigator.share?'<button class="alt share">Share</button>':''}</div>`;
-    present(wrap.querySelector('canvas'));lights(wrap.querySelector('.lights'));
-    wrap.querySelector('.copy').onclick=e=>{navigator.clipboard.writeText(url).then(()=>{e.target.textContent='Copied'})};
-    const sh=wrap.querySelector('.share');
-    if(sh)sh.onclick=()=>navigator.share({title:'A present from '+FROM,text:'Merry Christmas, '+n+'! Tap to unwrap your present from '+FROM+'.',url}).catch(()=>{});
-    out.appendChild(wrap);
-  }
+
+// ---- a whole card at print resolution
+function cardCanvas(name,note,url,wIn,hIn,dpi){
+  const W=Math.round(wIn*dpi),H=Math.round(hIn*dpi),u=W/100,Hu=H/u;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const tagH=Math.min(62,Hu*.5),tagT=Hu-tagH-6; // gift tag area, in card units
+  const LW=120,LH=Math.round(LW*H/W),sc=W/LW;
+  c.imageSmoothingEnabled=false;c.drawImage(scene(LW,LH,Math.round(tagT*LW/100)+4,(name.length*7919+13)%2147483646+1),0,0,W,H);
+  // string of lights across the top
+  c.strokeStyle='#2f9a45';c.lineWidth=.45*u;c.beginPath();
+  const ly=x=>3*u+Math.sin(((x/W)*4%1)*Math.PI)*2.4*u;for(let x=0;x<=W;x+=u/2)x?c.lineTo(x,ly(x)):c.moveTo(x,ly(x));c.stroke();
+  for(let i=0;i<16;i++){const x=(i+.5)*W/16,y=ly(x)+1.8*u,col=LIGHTS[i%5];
+    const g=c.createRadialGradient(x,y,0,x,y,4*u);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(x-4*u,y-4*u,8*u,8*u);
+    c.fillStyle='#1f5a35';c.fillRect(x-.7*u,y-1.5*u,1.4*u,1*u);c.fillStyle=col;c.beginPath();c.ellipse(x,y+.3*u,1*u,1.5*u,0,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.8)';c.fillRect(x-.6*u,y-.6*u,.5*u,.8*u)}
+  const font=n=>`${Math.round(n*u)}px 'Press Start 2P',monospace`;
+  c.textAlign='center';c.textBaseline='top';
+  const shadowText=(t,x,y,size,fill,sh,sh2)=>{c.font=font(size);c.fillStyle=sh2;c.fillText(t,x-.5*u,y-.4*u,W-8*u);c.fillStyle=sh;c.fillText(t,x+.7*u,y+.9*u,W-8*u);c.fillStyle=fill;c.fillText(t,x,y,W-8*u)};
+  shadowText('MERRY',W/2,11*u,10,'#ee4b55','#7a1020','#ffd24a');
+  shadowText('BLASTERS',W/2,23*u,9.2,'#63d86a','#144a26','#e9ecff');
+  // ribbon banner
+  c.font=font(3.6);const rt='FROM: '+FROM,rw=c.measureText(rt).width+10*u,rx=W/2-rw/2,ry=35.5*u,rh=7*u;
+  c.fillStyle='#8a1626';for(const [tx,d] of [[rx-5*u,-1],[rx+rw-1*u,1]]){c.beginPath();c.moveTo(tx,ry+1.5*u);c.lineTo(tx+6*u,ry+1.5*u);c.lineTo(tx+6*u,ry+rh+1.5*u);c.lineTo(tx,ry+rh+1.5*u);
+    c.lineTo(d<0?tx+2*u:tx+4*u,ry+1.5*u+rh/2);c.closePath();c.fill()}
+  c.fillStyle='#c8283a';c.fillRect(rx,ry,rw,rh);c.fillStyle='#ee4b55';c.fillRect(rx,ry,rw,.5*u);c.fillStyle='#8a1626';c.fillRect(rx,ry+rh-.6*u,rw,.6*u);
+  c.fillStyle='#5a0d18';c.fillText(rt,W/2+.4*u,ry+2*u+.4*u);c.fillStyle='#ffd24a';c.fillText(rt,W/2,ry+2*u);
+  // gift tag with a hole and gold string
+  const tx=8*u,tw=W-16*u,ty=tagT*u,th=tagH*u,cx=W/2;
+  c.strokeStyle='#ffd24a';c.lineWidth=.5*u;c.beginPath();c.moveTo(cx,ty+3*u);c.bezierCurveTo(cx-6*u,ty-6*u,cx+5*u,ty-10*u,cx+2*u,ty-16*u);c.stroke();
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.roundRect(tx+.8*u,ty+1.2*u,tw,th,3*u);c.fill();
+  c.fillStyle='#fffaf0';c.beginPath();c.roundRect(tx,ty,tw,th,3*u);c.fill();
+  c.strokeStyle='#2f9a45';c.lineWidth=.8*u;c.beginPath();c.roundRect(tx+1.6*u,ty+1.6*u,tw-3.2*u,th-3.2*u,2*u);c.stroke();
+  c.setLineDash([1.2*u,1*u]);c.strokeStyle='#ffd24a';c.lineWidth=.35*u;c.beginPath();c.roundRect(tx+3*u,ty+3*u,tw-6*u,th-6*u,1.6*u);c.stroke();c.setLineDash([]);
+  c.fillStyle='#0b0f2e';c.beginPath();c.arc(cx,ty+3.4*u,1.3*u,0,7);c.fill();c.strokeStyle='#ffd24a';c.lineWidth=.5*u;c.stroke();
+  let y=ty+7*u;
+  c.font=font(4.6);c.fillStyle='#a3202e';c.fillText('TO: '+name.toUpperCase(),cx,y,tw-8*u);y+=7*u;
+  if(note){c.font=`italic ${Math.round(3.5*u)}px Georgia,'Times New Roman',serif`;c.fillStyle='#33385e';
+    const words=note.split(' ');let line='',lines=[];for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>tw-12*u&&line){lines.push(line);line=w}else line=t}lines.push(line);
+    lines.slice(0,2).forEach((l,i)=>c.fillText(l,cx,y+i*4.6*u));y+=Math.min(2,lines.length)*4.6*u+1.5*u}
+  const scanY=ty+th-11*u,qs=Math.max(18*u,Math.min(30*u,scanY-y-2*u)),qx=cx-qs/2,qy=scanY-qs-1.5*u;
+  const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=qs/(n+2);
+  c.fillStyle='#ffffff';c.fillRect(qx,qy,qs,qs);c.fillStyle='#11163a';
+  for(let rr=0;rr<n;rr++)for(let k=0;k<n;k++)if(q.isDark(rr,k))c.fillRect(Math.floor(qx+(k+1)*cell),Math.floor(qy+(rr+1)*cell),Math.ceil(cell),Math.ceil(cell));
+  c.font=font(3);c.fillStyle='#2f9a45';c.fillText('SCAN TO UNWRAP YOUR PRESENT',cx,scanY,tw-8*u);
+  c.font=`${Math.round(2.6*u)}px system-ui,-apple-system,sans-serif`;c.fillStyle='#4a5080';
+  c.fillText('Play right away, or get it for Android, Mac or Windows.',cx,scanY+4.6*u,tw-8*u);
+  return cv;
 }
-$('make').onclick=make;
-$('print').onclick=()=>{if(!$('cards').children.length)make();window.print()};
+async function fontsReady(){try{await document.fonts.load("40px 'Press Start 2P'")}catch(e){}}
+function names(){return $('names').value.split('\n').map(clean).filter(Boolean)}
+async function make(){
+  const list=names(),note=$('note').value.trim(),out=$('cards');out.innerHTML='';
+  if(!list.length){$('status').textContent='Add at least one name above.';return}
+  $('status').textContent='';await fontsReady();const [w,h]=cardSize();
+  for(const n of list){const url=link(n);const wrap=document.createElement('div');wrap.className='wrap';
+    const img=new Image();img.alt='Gift card for '+n;img.src=cardCanvas(n,note,url,w,h,110).toDataURL('image/png');wrap.appendChild(img);
+    const l=document.createElement('div');l.className='link';l.textContent=url;wrap.appendChild(l);
+    const row=document.createElement('div');row.className='row';
+    const cp=document.createElement('button');cp.className='alt';cp.textContent='Copy link';cp.onclick=()=>navigator.clipboard.writeText(url).then(()=>{cp.textContent='Copied'});row.appendChild(cp);
+    if(navigator.share){const sh=document.createElement('button');sh.className='alt';sh.textContent='Share';sh.onclick=()=>navigator.share({title:'A present from The Clark 5',text:'Merry Christmas, '+n+'! Tap to unwrap your present from The Clark 5.',url}).catch(()=>{});row.appendChild(sh)}
+    wrap.appendChild(row);out.appendChild(wrap)}
+}
+async function pdf(){
+  const list=names(),note=$('note').value.trim();
+  if(!list.length){$('status').textContent='Add at least one name first.';return}
+  $('status').textContent='Making your PDF…';await fontsReady();
+  const S=SIZES[$('size').value],[pw,ph]=S.page,{jsPDF}=window.jspdf,dpi=240;
+  const doc=new jsPDF({unit:'in',format:[pw,ph],orientation:'portrait',compress:true});
+  if(S.per===1){list.forEach((n,i)=>{if(i)doc.addPage([pw,ph],'portrait');
+    doc.addImage(cardCanvas(n,note,link(n),pw,ph,dpi).toDataURL('image/jpeg',.94),'JPEG',0,0,pw,ph)})}
+  else{const m=.3,cw=(pw-2*m)/2,ch=(ph-2*m)/2;
+    list.forEach((n,i)=>{const j=i%4;if(i&&j===0)doc.addPage([pw,ph],'portrait');
+      doc.addImage(cardCanvas(n,note,link(n),cw,ch,dpi).toDataURL('image/jpeg',.94),'JPEG',m+(j%2)*cw,m+Math.floor(j/2)*ch,cw,ch);
+      if(j===3||i===list.length-1){doc.setLineDashPattern([.06,.06],0);doc.setDrawColor(160);doc.setLineWidth(.006);
+        doc.line(pw/2,.08,pw/2,ph-.08);doc.line(.08,ph/2,pw-.08,ph/2)}})}
+  doc.save('merry-blasters-gift-cards.pdf');
+  $('status').textContent='Your PDF is downloaded. Print it at 100% (actual size).';
+}
+$('make').onclick=()=>make();
+$('size').onchange=()=>{if($('cards').children.length)make()};
+$('pdf').onclick=()=>{pdf().catch(e=>{$('status').textContent='Sorry, the PDF could not be made: '+e.message})};
 })();
 </script>
 </body>

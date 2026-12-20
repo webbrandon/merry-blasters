@@ -53,8 +53,6 @@ details li{margin:4px 0}
 .ver{font:9px 'Press Start 2P',monospace;color:#6a70a0;margin-top:12px}
 footer{font:11px/2 'Press Start 2P',monospace;color:var(--gold);background:#0b0f2e;border:3px solid var(--gold);outline:3px solid var(--red);border-radius:6px;padding:14px 18px;margin-top:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 footer span{color:#fff}
-.shirt{width:100%;max-width:400px;background:#11163a;border:5px solid var(--red);outline:3px solid var(--gold);border-radius:10px;padding:10px;box-shadow:0 0 40px rgba(63,174,90,.35),0 12px 40px rgba(0,0,0,.5)}
-.shirt canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
 footer a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.play{animation:none}}
 </style>
@@ -67,7 +65,6 @@ footer a{color:var(--gold)}
   <p class="hello px" id="hello">MERRY CHRISTMAS!</p>
   <p class="intro">We made you a little holiday arcade game. Fly the rocket sleigh, throw jingle bell bombs, team up with an elf wingman and take on three holiday bosses. Little Elf mode is gentle enough for the youngest players.</p>
   <a class="btn play" id="play" href="play.html">&#9654; PLAY NOW</a>
-  <div class="shirt" aria-label="The gremlins line up as a Christmas tree"><canvas id="tree" width="180" height="196"></canvas></div>
   <section class="tag" aria-labelledby="dlh">
     <h2 id="dlh">KEEP IT ON YOUR DEVICE</h2>
     <p class="sub">Free, no account needed. Pick yours:</p>
@@ -278,38 +275,27 @@ function garland(){
     if(on){ctx.globalAlpha=.25;rect(x-3,y-1,7,8,c);ctx.globalAlpha=1}
     rect(x-1,y,3,1,'#1f5a35');rect(x-1,y+1,3,3,on?c:'#3a3f6a');px(x,y+4,on?c:'#3a3f6a');if(on)px(x-1,y+1,'#ffffff')}
 }
-const FD={A:'01110100011000111111100011000110001',B:'11110100011000111110100011000111110',C:'01110100011000010000100001000101110',D:'11110100011000110001100011000111110',E:'11111100001000011110100001000011111',F:'11111100001000011110100001000010000',G:'01110100011000010111100011000101111',H:'10001100011000111111100011000110001',I:'01110001000010000100001000010001110',J:'00111000100001000010000101001001100',K:'10001100101010011000101001001010001',L:'10000100001000010000100001000011111',M:'10001110111010110101100011000110001',N:'10001100011100110101100111000110001',O:'01110100011000110001100011000101110',P:'11110100011000111110100001000010000',Q:'01110100011000110001101011001001101',R:'11110100011000111110101001001010001',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100',U:'10001100011000110001100011000101110',V:'10001100011000110001100010101000100',W:'10001100011000110101101011010101010',X:'10001100010101000100010101000110001',Y:'10001100010101000100001000010000100',Z:'11111000010001000100010001000011111',
-'0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11111000100010000010000011000101110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100',
-'!':'00100001000010000100001000000000100','.':'00000000000000000000000000110001100',':':'00000011000110000000011000110000000','-':'00000000000000011111000000000000000',"'":'00100001000100000000000000000000000','/':'00001000100001000100010000100010000','?':'01110100010000100010001000000000100','>':'01000001000001000001000100010001000','<':'00010001000100010000010000010000010','+':'00000001000010011111001000010000000',',':'00000000000000000000011000010001000'};
-const FONT={};for(const k in FD)FONT[k]=FD[k];
-function txt(s,x,y,col='#fff',sc=1,al='l',sh){
-  s=String(s).toUpperCase();const w=s.length*6*sc-sc;
-  if(al==='c')x-=w>>1;else if(al==='r')x-=w;
-  if(sh){txt(s,x+1,y+1,sh,sc,'l')}
-  ctx.fillStyle=col;x=Math.round(x);y=Math.round(y);
-  for(const ch of s){const g=FONT[ch];if(g){for(let i=0;i<35;i++)if(g.charCodeAt(i)===49)ctx.fillRect(x+(i%5)*sc,y+((i/5)|0)*sc,sc,sc)}x+=6*sc}
-}
-const tv=document.getElementById('tree'),tc=tv.getContext('2d');
-const TREE=['    *    ','    G    ','   cFc   ','   GoG   ','  oTFTo  ','  cGoGc  ',' oFTGTFo ',' GEcGcEG ','FGoTFToGF'],TK={G:'grum',F:'cake',T:'pine',E:'ember',o:'orn',c:'cane','*':'star'};
-const SPT={};for(const k in ART)SPT[k]=ART[k].map(f=>mk(f));
-let tscore=0;
-function drawTree(){
-  const ctx0=ctx;ctx=tc; // txt() draws on the current ctx
-  tc.fillStyle='#11163a';tc.fillRect(0,0,180,196);
-  for(let i=0;i<40;i++){const x=(i*47)%180,y=(i*29)%150;if(((frame>>4)+i)%9)tc.fillStyle='#5a6299',tc.fillRect(x,y,1,1)}
-  const af=(frame>>5)%2;
-  TREE.forEach((row,r)=>[...row].forEach((ch,c)=>{const k=TK[ch];if(!k)return;const im=SPT[k][(ART[k].length>1?af:0)];
-    const bob=ch==='*'?0:Math.round(Math.sin(frame*.05+c*.7+r)*1);tc.drawImage(im,Math.round(9+c*18+9-im.width/2),Math.round(6+r*14-im.height/2+7+bob))}));
-  txt('MERRY',44,138,'#f6f4ee',1,'c','#a3202e');const ck=SPT.cake[af];tc.drawImage(ck,90-ck.width/2,136);txt('XMAS',136,138,'#f6f4ee',1,'c','#a3202e');
-  tc.fillStyle='#2f9a45';tc.fillRect(0,152,180,1);for(let x=3,i=0;x<180;x+=9,i++){tc.fillStyle=((frame>>4)+i)%5?LIGHTS[i%5]:'#3a3f6a';tc.fillRect(x,153,2,2)}
-  for(let i=0;i<3;i++)tc.drawImage(SPT.santa[0],6+i*12,166);
-  tc.fillStyle='#3fae5a';tc.fillRect(84,158,92,1);tc.fillRect(84,185,92,1);tc.fillRect(83,159,1,26);tc.fillRect(176,159,1,26);
-  if(tscore<20261225)tscore=Math.min(20261225,tscore+137911);
-  txt('TOTAL SCORE',130,162,'#63d86a',1,'c');txt(String(tscore).padStart(9,'0'),130,173,'#ffd24a',1,'c','#a3202e');
-  ctx=ctx0;
+// the gremlins fly in and quietly form a Christmas tree in the background sky
+const TREE=['    *    ','    G    ','   cFc   ','   GoG   ','  oTFTo  ','  cGoGc  ',' oFTGTFo ',' GEcGcEG ','FGoTFToGF'];
+const TK={G:'grum',F:'cake',T:'pine',E:'ember',o:'orn',c:'cane','*':'star'};
+for(const k of Object.values(TK))if(!SPR[k])SPR[k]=ART[k].map(f=>mk(f));
+const TREE_SLOTS=[];TREE.forEach((row,r)=>[...row].forEach((ch,c)=>{if(TK[ch])TREE_SLOTS.push({k:TK[ch],r,c,side:c<4?-1:c>4?1:(r%2?1:-1)})}));
+function bgTree(){
+  const sx=Math.max(11,Math.min(16,Math.floor(W*.8/9))),sy=Math.round(sx*.8);
+  const cx=W/2,top=Math.round(H*.06);
+  ctx.globalAlpha=.24;const af=(frame>>5)%2;
+  for(const t of TREE_SLOTS){
+    const tx=cx+(t.c-4)*sx,ty=top+t.r*sy+Math.sin(frame*.03+t.c+t.r)*1;
+    const start=20+t.r*10+Math.abs(t.c-4)*4,u=Math.min(1,Math.max(0,(frame-start)/90));
+    if(u<=0)continue;
+    const e=1-Math.pow(1-u,3),x0=cx+t.side*(W*.6),y0=H*.55;
+    const x=x0+(tx-x0)*e,y=y0+(ty-y0)*e-Math.sin(e*Math.PI)*H*.15;
+    const im=SPR[t.k][SPR[t.k].length>1?af:0];ctx.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height/2));
+  }
+  ctx.globalAlpha=1;
 }
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function draw(){frame++;sky();sleigh();land();particles();garland();drawTree();if(!still)requestAnimationFrame(draw)}
+function draw(){frame++;sky();bgTree();sleigh();land();particles();garland();if(!still)requestAnimationFrame(draw)}
 build();addEventListener('resize',()=>{build();if(still)draw()});
 draw();
 })();
