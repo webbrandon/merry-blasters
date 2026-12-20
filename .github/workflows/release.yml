@@ -117,6 +117,8 @@ jobs:
 
   release:
     needs: [version, android, mac, windows, ios]
+    # Attach whatever built, even if one platform failed, so the others still ship.
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     env:
       V: ${{ needs.version.outputs.version }}

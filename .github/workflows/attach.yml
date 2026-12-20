@@ -1,0 +1,30 @@
+name: Attach builds to a release
+# Copies the files a Release run built onto its GitHub release, even if another part of that run failed.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Release run ID (the number in the run's address)
+        required: true
+      tag:
+        description: Release tag, like v1.1.0
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: assets
+          merge-multiple: true
+      - name: Upload to the release
+        run: |
+          ls -la assets
+          gh release upload "${{ inputs.tag }}" assets/* --repo "$GITHUB_REPOSITORY" --clobber
