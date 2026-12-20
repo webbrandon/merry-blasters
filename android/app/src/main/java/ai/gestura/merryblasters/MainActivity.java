@@ -3,10 +3,12 @@ package ai.gestura.merryblasters;
 import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -14,6 +16,8 @@ import android.webkit.WebViewClient;
 /** Hosts the Merry Blasters web game full screen in a WebView. */
 public class MainActivity extends Activity {
     private WebView web;
+    /** True while a game is being played; only then do the volume keys fire. */
+    private volatile boolean playing = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -26,6 +30,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(), "MBNative");
         setContentView(web);
         hideBars();
         if (state != null) {
@@ -67,6 +72,28 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+    }
+
+    /** Lets the game say when a round is in play. */
+    private final class Bridge {
+        @JavascriptInterface
+        public void setPlaying(boolean p) { playing = p; }
+    }
+
+    /** Volume up fires snowballs and volume down throws a jingle bell, but only during play. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = e.getKeyCode();
+        if (playing && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            int action = e.getAction();
+            if (action == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 || action == KeyEvent.ACTION_UP) {
+                String key = code == KeyEvent.KEYCODE_VOLUME_UP ? "a" : "b";
+                boolean down = action == KeyEvent.ACTION_DOWN;
+                web.evaluateJavascript("window.mbSetButton&&mbSetButton('" + key + "'," + down + ")", null);
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override

@@ -67,6 +67,23 @@ for a in arm64 x64; do
     fi
   fi
 done
+# Check every Mac app the way a Mac will: who signed it, and whether Gatekeeper accepts it.
+SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+echo "### Mac signing check (v$V)" >> "$SUMMARY"
+echo "| App | Signed by | Notarized | Gatekeeper |" >> "$SUMMARY"
+echo "| --- | --- | --- | --- |" >> "$SUMMARY"
+for a in arm64 x64; do
+  app="dist/Merry Blasters-darwin-$a/Merry Blasters.app"
+  AUTH=$(codesign -dv --verbose=4 "$app" 2>&1 | sed -n 's/^Authority=//p' | head -1)
+  STAPLE=no; xcrun stapler validate "$app" >/dev/null 2>&1 && STAPLE=yes
+  GK=$(spctl -a -t exec -vv "$app" 2>&1 | tr '\n' ' ' | sed 's/.*: //'); GK=${GK:-unknown}
+  echo "| $a | ${AUTH:-ad-hoc} | $STAPLE | $GK |" >> "$SUMMARY"
+  if [ ${#SIGN[@]} -gt 0 ]; then
+    case "$AUTH" in "Developer ID Application:"*) ;; *) echo "::error::$a is not signed with Developer ID ($AUTH)"; exit 1;; esac
+    codesign -dv --verbose=4 "$app" 2>&1 | grep -q 'flags=.*runtime' || { echo "::error::$a is missing the hardened runtime"; exit 1; }
+    [ "$STAPLE" = yes ] || echo "::warning::$a is Developer ID signed but not notarized, so macOS will ask before opening it."
+  fi
+done
 [ -n "${KEYFILE:-}" ] && rm -f "$KEYFILE"
 [ -n "${KC:-}" ] && security delete-keychain "$KC"
 exit 0

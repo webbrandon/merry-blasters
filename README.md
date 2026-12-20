@@ -29,6 +29,28 @@ pixel art, font and sound are all drawn or synthesized in code, so it runs offli
   `web/index.html` into `mac/app/`, then
   `npx electron-packager mac/app "Merry Blasters" --platform=darwin --arch=arm64 --icon=mac/icon.icns`.
 
+## Controls
+
+| | Snowballs | Jingle bell bomb | Move |
+| --- | --- | --- | --- |
+| Keyboard | Space, Z or J | X, K, C or Shift | Arrows or A/D |
+| Gamepad | A / Cross, RB, RT | B, X, Y, LB, LT | D-pad or left stick |
+| Phone or tablet | FIRE button (or hold a finger on the game) | BELL button | Drag, or Tilt to steer |
+| Android app | Volume up | Volume down | as above |
+
+The volume keys only fire during play, so they still change the volume on menus.
+The jingle bell bomb bursts on whatever it touches and clears nearby coal. You carry up to 5; they
+refill over time (fast in Little Elf mode) and from bell pickups.
+
+## Characters
+
+- **Enemies:** Gumdrop Gremlin, Fruitcake, Pine Dart, Ember Dart, **Nutcracker** (takes two hits) and
+  **Present Mimic** (pops open into two gremlins).
+- **Bosses**, taking turns every fifth wave: **The Humbug** (triple coal), **The Snow Golem** (icicle rain)
+  and **The Coal Baron** (aimed coal bursts).
+- **Helpers and power-ups:** Candy Cane (double shot), Gift (shield), Ornament (bonus), Jingle Bell (+1 bomb),
+  **Elf Wingman** (flies beside you and fires for 10 seconds), Star (freezes everyone), Santa Hat (1UP).
+
 ## Phones
 
 On phones the playfield stretches to fill the screen's height. On the title screen, tap
