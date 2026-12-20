@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        for (int i = 0; i < 2; i++) if (held[i]) sendButton(i, false);
         web.onPause();
     }
 
@@ -80,18 +81,33 @@ public class MainActivity extends Activity {
         public void setPlaying(boolean p) { playing = p; }
     }
 
-    /** Volume up fires snowballs and volume down throws a jingle bell, but only during play. */
+    /** Which volume keys are holding a fire button down in the game. */
+    private final boolean[] held = new boolean[2];
+
+    private void sendButton(int i, boolean down) {
+        held[i] = down;
+        web.evaluateJavascript("window.mbSetButton&&mbSetButton('" + (i == 0 ? "a" : "b") + "'," + down + ")", null);
+    }
+
+    /**
+     * Volume up fires snowballs and volume down throws a jingle bell, but only during play.
+     * A key that went down in play always gets its release, even if play stopped meanwhile,
+     * so a fire button can never stay stuck on.
+     */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
-        if (playing && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            int i = code == KeyEvent.KEYCODE_VOLUME_UP ? 0 : 1;
             int action = e.getAction();
-            if (action == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 || action == KeyEvent.ACTION_UP) {
-                String key = code == KeyEvent.KEYCODE_VOLUME_UP ? "a" : "b";
-                boolean down = action == KeyEvent.ACTION_DOWN;
-                web.evaluateJavascript("window.mbSetButton&&mbSetButton('" + key + "'," + down + ")", null);
+            if (action == KeyEvent.ACTION_DOWN && (playing || held[i])) {
+                if (e.getRepeatCount() == 0 && !held[i]) sendButton(i, true);
+                return true;
             }
-            return true;
+            if (action == KeyEvent.ACTION_UP && held[i]) {
+                sendButton(i, false);
+                return true;
+            }
         }
         return super.dispatchKeyEvent(e);
     }

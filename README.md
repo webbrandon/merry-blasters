@@ -38,7 +38,12 @@ pixel art, font and sound are all drawn or synthesized in code, so it runs offli
 | Phone or tablet | FIRE button (or hold a finger on the game) | BELL button | Drag, or Tilt to steer (a drag takes over while your finger is down) |
 | Android app | Volume up | Volume down | as above |
 
-The volume keys only fire during play, so they still change the volume on menus.
+Other keys: **G** opens the Gift Calendar, **H** the high scores, **M** turns all sound on or off,
+**P** or **Esc** pauses. On a gamepad, left and right on the title open the Gift Calendar and the high scores.
+
+The volume keys only fire during play, so they still change the volume on menus. Letting go of any
+fire button (on screen, volume key, mouse or keyboard) always stops the snowballs, even if the
+game paused or the app lost focus while it was held.
 The jingle bell bomb bursts on whatever it touches and clears nearby coal. You carry up to 5; they
 refill over time (fast in Little Elf mode) and from bell pickups.
 
@@ -50,6 +55,22 @@ refill over time (fast in Little Elf mode) and from bell pickups.
   and **The Coal Baron** (aimed coal bursts).
 - **Helpers and power-ups:** Candy Cane (double shot), Gift (shield), Ornament (bonus), Jingle Bell (+1 bomb), **Hot Cocoa** (rapid fire for 8 seconds),
   **Elf Wingman** (flies beside you and fires for 10 seconds), Star (freezes everyone), Santa Hat (1UP).
+
+## Daily gifts
+
+There is a different present for every day of the year (366, so leap day has one too). The present
+on the opening screen unwraps today's gift: a **sleigh paint**, a **snowball style** or a
+**keepsake**. A new paint or snowball style goes straight onto your sleigh. The **Gift Calendar**
+(GIFTS on the title screen) shows every day: collected gifts, today's, the days you missed and
+the ones still to come. Pick a collected paint or snowball style and choose **Use it** to switch
+back to it. Beating a boss unwraps the most recent gift you missed. A few holidays have special
+gifts, like Santa's Golden Sleigh on December 25. Gifts are saved on each device.
+
+## High scores and sound
+
+A score that makes the top 10 asks for a name (type it, or tap the letters on a phone). The table
+is kept on each device and shows which pilot set each score. **SOUND** on the title screen and
+the pause menu has separate switches for music and sound effects, on every platform.
 
 ## Phones
 
