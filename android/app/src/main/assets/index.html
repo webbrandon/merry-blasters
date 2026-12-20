@@ -53,7 +53,7 @@ if(/[?&]app\b/.test(location.search)||navigator.standalone||matchMedia('(display
 // ---------- basics ----------
 const W=224,SX=20,SY=15;
 let H=288,FH=262,PY=FH-16,OY=0; // H grows to fill tall phone screens; OY centres fixed layouts
-const VERSION='1.2.0';
+const VERSION='1.3.0';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const stage=document.getElementById('stage');
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -114,6 +114,7 @@ const ART={
   golem:[['.........kkkkkk.........','.........kkkkkk.........','........rrrrrrrr........','.......wwwwwwwwww.......','......wwkkwwwwkkww......','......wwkkwwwwkkww......','......wwwwwooowwww......','k.....wwwwwwwwwwww.....k','.k...wwwwwwwwwwwwww...k.','..kkwwwwbwwwwwwbwwwwkk..','....wwwwwwwkkwwwwwww....','....wwwwbwwwwwwbwwww....','.....wwwwwwwwwwwwww.....','......wwwwwwwwwwww......'],['........kkkkkk..........','........kkkkkk..........','........rrrrrrrr........','.......wwwwwwwwww.......','......wwkkwwwwkkww......','......wwkkwwwwkkww......','......wwwwwooowwww......','.k....wwwwwwwwwwww....k.','..k..wwwwwwwwwwwwww..k..','...kwwwwbwwwwwwbwwwwk...','....wwwwwwwkkwwwwwww....','....wwwwbwwwwwwbwwww....','.....wwwwwwwwwwwwww.....','......wwwwwwwwwwww......']],
   baron:[['.......kkkkkkkkkk.......','.......kkkkkkkkkk.......','.......kkkrrrrkkk.......','.....kkkkkkkkkkkkkk.....','....dddddddddddddddd....','...ddddddddddddddddd....','...ddoyoddddddddoyodd...','..dddddddddddddddddddd..','..dddoooooooooooooodd...','..dddoyoyoyoyoyoyoddd...','...dddddddddddddddddd...','....dd.dd......dd.dd....','...dd...dd....dd...dd...'],['.......kkkkkkkkkk.......','.......kkkkkkkkkk.......','.......kkkrrrrkkk.......','.....kkkkkkkkkkkkkk.....','....dddddddddddddddd....','...ddddddddddddddddd....','...ddoooddddddddoooddd..','..dddddddddddddddddddd..','..dddoooooooooooooodd...','..dddoyyoyyoyyoyyoddd...','...dddddddddddddddddd...','....dd..dd....dd..dd....','....dd..dd....dd..dd....']],
   bell:[['...k...','..yyy..','.yyyyy.','.ywyyy.','.yyyyy.','yyyyyyy','YYYYYYY','...Y...']],
+  cocoa:[['.w..w..','..w..w.','wwwwww.','wYYYYwww','wYooYw.w','wYYYYwww','wwwwww..','.wwww...']],
   elf:[['....w...','...gg...','..ggg...','.ggggg..','.sssss..','.skssk..','.ssrss..','.GGGGG..']],
   santa:[['.....rrw.','...rrrr..','..rrrrrr.','.wwwwwwww','.ssksskss','.ssssssss','.wwsppsww','.wwwwwwww','..wwwwww.']],
   ship:[[
@@ -318,7 +319,7 @@ function newGame(mi,wave=1,score=0,lives){
   const m=MODES[mi];
   G={mi,mode:m,wave,score,lives:lives??m.lives,t:0,ft:0,ens:[],shots:[],bombs:[],parts:[],pops:[],picks:[],
      px:W/2,pinv:120,pdead:0,dbl:0,shield:0,freeze:0,nextLife:(Math.floor(score/20000)+1)*20000,clear:0,cool:0,bell:30,banner:110,lvl:1,
-     bells:m.inf?5:3,bellT:0,bellP:null,booms:[],elf:0,elfCool:0};
+     rapid:0,bells:m.inf?5:3,bellT:0,bellP:null,booms:[],elf:0,elfCool:0};
   state='play';mus=null;setupWave();
   tiltZero=tiltG==null?0:Math.max(-20,Math.min(20,tiltG)); // the way they hold the phone at the start is 'level'
 }
@@ -360,9 +361,10 @@ function kill(e,byPlayer){
     for(const d of [-1,1]){const T=TYPES.G;G.ens.push({ty:'G',T,c:e.c,r:e.r,x:e.x+d*6,y:e.y,st:'dive',dt:37,x0:e.x,y0:e.y,dir:d,vx:d*1.2,once:1,hp:1,fl:0,sh:2,w:SP.grum[0].width,h:SP.grum[0].height})}
     if(rnd()<.6)G.picks.push({k:'elf',x:e.x,y:e.y})}
   if(e.ty==='N'&&rnd()<.4)G.picks.push({k:'bell',x:e.x,y:e.y});
+  if(e.ty==='E'&&rnd()<.1)G.picks.push({k:'cocoa',x:e.x,y:e.y});
   if(e.T.star){G.freeze=240;SFX.star();pop(e.x,e.y+8,'STAR FREEZE!','#7cc4ff');burst(e.x,e.y,['#ffd24a','#f6f4ee','#7cc4ff'],30,2.4)}
   else if(e.ty==='c')G.picks.push({k:'cane',x:e.x,y:e.y});
-  else if(e.ty==='o'){const r=rnd();G.picks.push({k:r<.35?'gift':r<.55?'bell':'orn',x:e.x,y:e.y})}
+  else if(e.ty==='o'){const r=rnd();G.picks.push({k:r<.3?'gift':r<.48?'bell':r<.66?'cocoa':'orn',x:e.x,y:e.y})}
 }
 function bossMove(e,p){ // each boss moves its own way
   if(e.bk===1)e.x=clamp(p.x+Math.sin(G.ft*.025)*34,20,W-20);
@@ -414,7 +416,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 function lpos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
-stage.addEventListener('pointerdown',e=>{au();if(tiltOK)askTilt();cv.focus();const p=lpos(e);inp.touch=true;inp.tx=p.x;inp.taps.push(p);try{stage.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+stage.addEventListener('pointerdown',e=>{au();if(tiltOK)askTilt();cv.focus();const p=lpos(e);inp.touch=true;inp.tx=p.x;inp.ox=(state==='play'&&G&&tiltOn())?G.px-p.x:0;inp.taps.push(p);try{stage.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 stage.addEventListener('pointermove',e=>{if(inp.touch)inp.tx=lpos(e).x});
 const up=()=>{inp.touch=false;inp.tx=null};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
@@ -469,20 +471,20 @@ function updGame(){
   const g=G,m=g.mode;g.t++;
   if(g.banner>0)g.banner--;
   if(g.freeze>0)g.freeze--;else g.ft++;
-  g.pinv>0&&g.pinv--;g.dbl>0&&g.dbl--;g.shield>0&&g.shield--;g.cool>0&&g.cool--;
+  g.pinv>0&&g.pinv--;g.dbl>0&&g.dbl--;g.rapid>0&&g.rapid--;g.shield>0&&g.shield--;g.cool>0&&g.cool--;
   // player
   if(g.pdead>0){
     if(--g.pdead===0){if(g.lives<=0){g.newHi=saveHi();state='over';overT=0;mus=null;playMusic(SAD,120,false);return}g.px=W/2;g.pinv=120}
   }else{
-    if(tiltOn()){const a=tiltG-tiltZero,d=Math.abs(a)<3?0:a-Math.sign(a)*3;g.px+=clamp(d/14,-1,1)*3}
-    else if(inp.tx!=null){const d=inp.tx-g.px;g.px+=clamp(d,-3.2,3.2)}
+    if(inp.tx!=null){const d=inp.tx+(inp.ox||0)-g.px;g.px+=clamp(d,-3.6,3.6)} // a finger always wins; tilt resumes on release
+    else if(tiltOn()){const a=tiltG-tiltZero,d=Math.abs(a)<3?0:a-Math.sign(a)*3;g.px+=clamp(d/14,-1,1)*3}
     else{let v=btn.ax*2;if(btn.left)v=-1.9;if(btn.right)v=1.9;g.px+=v}
     g.px=clamp(g.px,8,W-8);
     const want=btn.fire||inp.touch||m.inf;
-    const max=m.maxShots*(g.dbl?2:1);
+    const max=m.maxShots*(g.dbl?2:1)+(g.rapid>0?3:0);
     if(want&&g.cool<=0&&g.shots.filter(s=>!s.e).length<max&&g.clear===0){
       if(g.dbl){g.shots.push({x:g.px-4,y:PY-6},{x:g.px+4,y:PY-6})}else g.shots.push({x:g.px,y:PY-7});
-      g.cool=m.inf?9:11;SFX.shoot();
+      g.cool=g.rapid>0?4:m.inf?9:11;SFX.shoot();
     }
     if(pressed('fire2')&&g.bells>0&&!g.bellP&&g.clear===0){g.bells--;g.bellP={x:g.px,y:PY-8,t:0};SFX.throw()}
   }
@@ -567,6 +569,7 @@ function updGame(){
       else if(p.k==='gift'){g.shield=900;pop(g.px,PY-14,'GIFT SHIELD','#7cc4ff')}
       else if(p.k==='orn'){addScore(300);pop(g.px,PY-14,'300')}
       else if(p.k==='bell'){g.bells=Math.min(5,g.bells+1);pop(g.px,PY-14,'JINGLE BELL +1','#ffd24a')}
+      else if(p.k==='cocoa'){g.rapid=480;pop(g.px,PY-14,'HOT COCOA RAPID FIRE!','#ff8a2a')}
       else if(p.k==='elf'){g.elf=600;g.elfCool=0;pop(g.px,PY-14,'ELF WINGMAN!','#63d86a')}
       else if(p.k==='hat'){if(!m.inf)g.lives=Math.min(9,g.lives+1);addScore(1000);pop(g.px,PY-14,'SANTA HAT 1UP','#63d86a')}
       SFX.pick()}}
@@ -604,6 +607,7 @@ function hud(){
   ctx.fillStyle='#262f63';ctx.fillRect(5,FH+18,66,4);
   const bw=Math.round(66*g.dbl/600);for(let x=0;x<bw;x++){ctx.fillStyle=((x>>1)%2)?'#f6f4ee':'#ee4b55';ctx.fillRect(5+x,FH+18,1,4)}
   if(g.shield>0){ctx.fillStyle='#7cc4ff';ctx.fillRect(5,FH+23,Math.round(66*g.shield/900),1)}
+  if(g.rapid>0){ctx.fillStyle='#ff8a2a';ctx.fillRect(5,FH+22,Math.round(66*g.rapid/480),1)}
   txt('WAVE '+g.wave,102,FH+6,'#63d86a',1,'c');
   for(let i=0;i<5;i++){const x=87+i*6,y=FH+15,on=i<g.bells;ctx.fillStyle=on?'#ffd24a':'#3a3f6a';ctx.fillRect(x+1,y,3,1);ctx.fillRect(x,y+1,5,4);ctx.fillStyle=on?'#e8951c':'#3a3f6a';ctx.fillRect(x+2,y+5,1,1)}
   box(130,FH+4,92,21,'#3fae5a');
@@ -648,7 +652,7 @@ function drawTitle(){
   ribbon(W/2,64,'FROM: '+FROM);
   const af=Math.floor(frame/22)%2;
   BOARD.forEach(([k,p],i)=>{const x=i%2?126:20,y=84+Math.floor(i/2)*15;spr(k,x+6,y+3,af);txt('= '+p,x+18,y,'#f6f4ee')});
-  spr('cane',22,136);spr('bell',33,136);spr('elf',45,136);txt('= POWER UPS',56,133,'#f6f4ee');
+  spr('cane',20,136);spr('bell',30,136);spr('cocoa',41,136);spr('elf',52,136);txt('= POWER UPS',61,133,'#f6f4ee');
   spr('star',148,136);txt('= FREEZE',158,133,'#f6f4ee');
   txt('CHOOSE YOUR PILOT',W/2,152,'#ffd24a',1,'c');
   MODES.forEach((m,i)=>{const y=171+i*15,sel=i===menu;
