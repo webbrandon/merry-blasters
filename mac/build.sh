@@ -38,14 +38,16 @@ npx electron-packager app "Merry Blasters" --platform=darwin --arch=arm64,x64 \
   --app-version="$V" --build-version="$V" \
   --app-category-type=public.app-category.arcade-games --out=dist --overwrite ${SIGN[@]+"${SIGN[@]}"}
 
+NOTARY=()
 if [ ${#SIGN[@]} -gt 0 ]; then
   UUID_RE='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
-  if [ -z "${ASC_KEY_P8:-}" ] || [ -z "${ASC_KEY_ID:-}" ] || [ -z "${ASC_ISSUER_ID:-}" ]; then
-    echo "::warning::No complete App Store Connect API key, so the Mac apps are signed but not notarized."
-  elif ! [[ "$ASC_ISSUER_ID" =~ $UUID_RE ]]; then
-    echo "::warning::ASC_ISSUER_ID isn't the Issuer ID (it should look like 69a6de7e-xxxx-xxxx-xxxx-xxxxxxxxxxxx), so the Mac apps are signed but not notarized."
+  if [ -z "${ASC_KEY_P8:-}" ] || [ -z "${ASC_KEY_ID:-}" ]; then
+    echo "::warning::No App Store Connect API key, so the Mac apps are signed but not notarized."
   else
     KEYFILE="$RUNNER_TEMP/AuthKey.p8"; echo "$ASC_KEY_P8" | base64 --decode > "$KEYFILE"
+    NOTARY=(--key "$KEYFILE" --key-id "$ASC_KEY_ID")
+    if [[ "${ASC_ISSUER_ID:-}" =~ $UUID_RE ]]; then NOTARY+=(--issuer "$ASC_ISSUER_ID")   # team key
+    else echo "::notice::ASC_ISSUER_ID isn't a UUID, so notarizing as an individual API key (no issuer)."; fi
   fi
 fi
 for a in arm64 x64; do
@@ -54,10 +56,15 @@ for a in arm64 x64; do
   codesign --verify --deep --strict "$app"
   zip="$GITHUB_WORKSPACE/MerryBlasters-$V-mac-$a.zip"
   ditto -c -k --keepParent "$app" "$zip"
-  if [ -n "${KEYFILE:-}" ]; then
-    xcrun notarytool submit "$zip" --key "$KEYFILE" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait
-    xcrun stapler staple "$app"
-    rm "$zip"; ditto -c -k --keepParent "$app" "$zip"
+  if [ ${#NOTARY[@]} -gt 0 ]; then
+    if xcrun notarytool submit "$zip" "${NOTARY[@]}" --wait --timeout 30m > "$RUNNER_TEMP/notary.txt" 2>&1 && grep -q "status: Accepted" "$RUNNER_TEMP/notary.txt"; then
+      xcrun stapler staple "$app"
+      rm "$zip"; ditto -c -k --keepParent "$app" "$zip"
+      echo "Notarized $a"
+    else
+      cat "$RUNNER_TEMP/notary.txt"
+      echo "::warning::Apple didn't accept notarizing for $a, so it ships signed but not notarized."
+    fi
   fi
 done
 [ -n "${KEYFILE:-}" ] && rm -f "$KEYFILE"

@@ -1,0 +1,36 @@
+name: Build Mac for a release
+# Rebuilds the Mac apps for an existing release tag with the current build script, then attaches them.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, like v1.1.0
+        required: true
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Use that release's game
+        run: |
+          git checkout "${{ inputs.tag }}" -- web/index.html VERSION mac/app
+          echo "V=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Build Mac apps
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: bash mac/build.sh
+      - name: Attach to the release
+        run: gh release upload "${{ inputs.tag }}" MerryBlasters-*-mac-*.zip --repo "$GITHUB_REPOSITORY" --clobber
